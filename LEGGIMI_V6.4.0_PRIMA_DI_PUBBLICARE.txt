@@ -1,0 +1,22 @@
+V6.4.0 - Orario invernale | Verifica del 27/10/2026
+
+SUPABASE: migrazione applicata con successo al progetto sbfpcsdnpnjbjvorydpr.
+- Colonna orario_invernale_attivo presente e impostata su FALSE.
+- RPC crea_prenotazione_v4_1 contiene il blocco ORARIO_INVERNALE_CHIUSO.
+- Permessi lettura anon e modifica gestore verificati.
+- Le prenotazioni esistenti non sono state cancellate.
+
+FRONTEND: verificati collegamenti tra admin.html/js/admin.js e campo.html/js/cliente.js.
+- Il gestore salva il flag nella riga impostazioni_prenotazioni id=1.
+- Il cliente vede gli slot serali chiusi, salvo slot già prenotati che continuano a mostrare l'occupazione.
+- Cache service worker, manifest, config e version.json allineati a V6.4.0.
+
+PRIMA DEL RILASCIO:
+1. Pubblicare il CONTENUTO della cartella prenotazione-bar-calcetto-v6-main nella root del repository GitHub Pages, non la cartella contenitore.
+2. Aprire sito in navigazione privata e verificare la versione V6.4.0.
+3. In Area Gestore attivare Orario invernale, SALVARE, aprire pagina cliente e controllare 18-22 CHIUSO.
+4. Disattivare e SALVARE, verificare ritorno orario normale; lasciare il flag nella posizione richiesta dal cliente.
+5. Verificare su un dispositivo con PWA V6.3.12 installata l'aggiornamento V6.4.0.
+
+NOTA: controlli statici e permessi database verificati; test end-to-end browser/PWA e salvataggio gestore non ancora eseguiti.
+Il file SQL_ORARIO_INVERNALE.sql e' DOCUMENTAZIONE: NON rieseguire come migrazione.

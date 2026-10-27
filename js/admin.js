@@ -183,7 +183,7 @@ tr:nth-child(even) td { background:#f8fafc; }
 </div>
 <div class="print-header"><div><h1>Campo Ex Velodromo</h1><p class="meta">Prenotazione campo</p></div><img src="${logoUrl}" alt="GF"></div>
 ${bodyHtml}
-<div class="print-footer"><span>Documento generato il ${new Date().toLocaleString("it-IT")}</span><span>Versione 6.3.12</span></div>
+<div class="print-footer"><span>Documento generato il ${new Date().toLocaleString("it-IT")}</span><span>Versione 6.4.0</span></div>
 <script>
 window.addEventListener('load', () => {
   setTimeout(() => {
@@ -622,6 +622,7 @@ function setSettingsControlsEnabled(enabled) {
     "chiusura-al",
     "messaggio-chiusura",
     "mezzo-campo-attivo",
+    "orario-invernale-attivo",
     "max-bambini-mezzo-campo",
     "prezzo-campo-intero",
     "prezzo-mezzo-campo",
@@ -671,6 +672,7 @@ async function loadSettings() {
     $("chiusura-al").value = data.chiusura_al ?? "";
     $("messaggio-chiusura").value = data.messaggio_chiusura ?? "";
     $("mezzo-campo-attivo").checked = data.mezzo_campo_attivo === true;
+    $("orario-invernale-attivo").checked = data.orario_invernale_attivo === true;
     $("max-bambini-mezzo-campo").value =
       data.max_bambini_mezzo_campo ?? 6;
     managerFullFieldPrice = Number(data.prezzo_campo_intero ?? 0);
@@ -714,6 +716,7 @@ async function saveSettings() {
     chiusura_al: al,
     messaggio_chiusura: $("messaggio-chiusura").value.trim() || null,
     mezzo_campo_attivo: $("mezzo-campo-attivo").checked,
+    orario_invernale_attivo: $("orario-invernale-attivo").checked,
     max_bambini_mezzo_campo: Math.max(1, Number($("max-bambini-mezzo-campo").value || 6)),
     prezzo_campo_intero: Math.max(0, Number($("prezzo-campo-intero").value || 0)),
     prezzo_mezzo_campo: Math.max(0, Number($("prezzo-mezzo-campo").value || 0)),

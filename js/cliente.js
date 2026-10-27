@@ -10,6 +10,7 @@ let selectedStart = null;
 let selectedEnd = null;
 let fields = [];
 let bookingsEnabled = true;
+let winterHoursEnabled = false;
 let closureStart = null;
 let closureEnd = null;
 let closureMessage = "";
@@ -519,11 +520,12 @@ function slotAvailability(bookings, requestedType) {
 
 async function loadBookingStatus() {
   const { data, error } = await db.from("impostazioni_prenotazioni")
-    .select("prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura,mezzo_campo_attivo,max_bambini_mezzo_campo,prezzo_campo_intero,prezzo_mezzo_campo")
+    .select("prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura,mezzo_campo_attivo,max_bambini_mezzo_campo,prezzo_campo_intero,prezzo_mezzo_campo,orario_invernale_attivo")
     .eq("id", 1).maybeSingle();
   if (error || !data) return;
 
   bookingsEnabled = Boolean(data.prenotazioni_attive);
+  winterHoursEnabled = data.orario_invernale_attivo === true;
   closureStart = data.chiusura_dal || null;
   closureEnd = data.chiusura_al || null;
   closureMessage = data.messaggio_chiusura || "";
@@ -607,7 +609,10 @@ async function loadSlots(options = {}) {
     button.className = `slot ${paid ? "paid-slot" : "free-slot"}`;
     button.innerHTML = `<span class="slot-time">${slotStart}–${slotEnd}</span><span class="slot-price">${paid ? "A pagamento" : "Gratuito"}</span>`;
 
-    if (!availability.available) {
+    if (winterHoursEnabled && min >= 18 * 60 && availability.available) {
+      button.classList.add("past"); button.disabled = true;
+      const status = document.createElement("span"); status.className = "slot-status"; status.textContent = "CHIUSO · Orario invernale"; button.appendChild(status);
+    } else if (!availability.available) {
       button.classList.add("occupied"); button.disabled = true;
       const status = document.createElement("span"); status.className = "slot-status"; status.textContent = availability.label;
       button.appendChild(status);
@@ -647,6 +652,7 @@ async function createBooking() {
   const tipoPrenotazione = halfFieldEnabled ? selectedBookingType : "INTERO";
   const numeroBambini = tipoPrenotazione === "MEZZO" ? Number($("numero-bambini").value) : null;
 
+  if (winterHoursEnabled && selectedStart && selectedStart >= "18:00") return showMessage("Orario invernale: campo chiuso dalle 18:00.", "warning");
   if (!bookingDate || !fieldId || !selectedStart) return showMessage("Seleziona data, campo e orario.", "warning");
   if (tipoPrenotazione === "MEZZO" && (!Number.isInteger(numeroBambini) || numeroBambini < 1 || numeroBambini > maxChildrenHalfField)) {
     return showMessage(`Indica un numero di bambini compreso tra 1 e ${maxChildrenHalfField}.`, "warning");
@@ -722,7 +728,7 @@ $("nome").addEventListener("blur", event => {
 $("telefono").addEventListener("blur", event => {
   event.target.value = formatPhone(event.target.value);
 });
-dataInput.addEventListener("change", loadSlots);
+dataInput.addEventListener("change", async () => { await loadBookingStatus(); await loadSlots(); });
 dataInput.addEventListener("change", updateDateDescription); campoSelect.addEventListener("change", loadSlots);
 document.querySelectorAll('input[name="tipo-prenotazione"]').forEach(input => input.addEventListener("change", async () => {
   updateBookingModeUi();
