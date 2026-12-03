@@ -1,15 +1,14 @@
 {
-  "latest": "6.4.0",
+  "latest": "6.5.0",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "Aggiornamento V6.4.0 — Orario invernale",
-  "message": "Nuova gestione orario invernale: fasce 18:00–22:00 visibili ma chiuse quando attivata dal gestore.",
+  "title": "Aggiornamento V6.5.0 — Controllo documenti",
+  "message": "Nuovi controlli documenti e consultazione anomalie nell’Area Gestore.",
   "notes": [
-    "Interruttore Orario invernale nell’Area Gestore",
-    "Fasce 18:00–22:00 sempre visibili e contrassegnate CHIUSO",
-    "Protezione delle nuove prenotazioni lato database (richiede migrazione SQL)",
-    "Aggiornamento PWA con nuova cache e numero versione"
+    "Controllo documenti ON/OFF",
+    "Verifica anomalie",
+    "Orario invernale invariato"
   ],
-  "url": "https://gabriele1211.github.io/prenotazione-bar-calc/",
+  "url": "./index.html",
   "remind_after_hours": 24
 }

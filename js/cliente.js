@@ -659,7 +659,7 @@ async function createBooking() {
   }
   if (!nomeCliente || !telefono || !documentoNumero || !documentoData || !documentoRilasciatoDa) return showMessage("Compila tutti i dati obbligatori, compresi quelli della carta d’identità.", "warning");
   if (!/^3\d{2} \d{3} \d{4}$/.test(telefono)) return showMessage("Inserisci un numero di cellulare italiano valido, ad esempio 328 673 9425.", "error");
-  if (!validateIdentityCardNumber(documentoNumero)) return showMessage("Il numero della Carta d’Identità Elettronica non è valido. Usa il formato CA12345AA.", "error");
+  if (!validateIdentityCardNumber(documentoNumero)) return showMessage("Il numero della Carta d’Identità Elettronica non è valido. Inserisci due lettere, cinque cifre e due lettere.", "error");
   if (documentoData > localTodayIso()) return showMessage("La data di rilascio della carta d’identità non può essere futura.", "error");
   if (!municipalitiesReady) return showMessage("L’elenco dei Comuni non è stato caricato. Aggiorna la pagina e riprova.", "error");
   if (!validateMunicipality(documentoRilasciatoDa)) return showMessage("Seleziona un Comune reale dall’elenco proposto.", "error");
@@ -688,6 +688,7 @@ async function createBooking() {
     prenotaButton.disabled = false;
     prenotaButton.textContent = "Conferma prenotazione";
     const msg = String(error.message || "");
+    if (msg.includes("DOCUMENTO_NON_CONVALIDATO")) return showMessage("Non è stato possibile convalidare il documento. Verifica i dati o contatta il gestore.", "error");
     if (msg.includes("LIMITE_SETTIMANALE")) return showMessage(`Hai già effettuato due prenotazioni per questa settimana. Per modifiche o annullamenti telefona al ${APP_CONFIG.CONTACT_PHONE_DISPLAY}.`, "error");
     if (msg.includes("ORARIO_OCCUPATO") || msg.includes("MEZZI_CAMPI_COMPLETI") || error.code === "23505") { await loadSlots(); return showMessage("La disponibilità di questo orario è appena cambiata. Seleziona nuovamente una fascia.", "error"); }
     if (msg.includes("PRENOTAZIONI_SOSPESE")) return showMessage("Le prenotazioni sono temporaneamente sospese.", "error");

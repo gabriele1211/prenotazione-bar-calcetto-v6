@@ -1,0 +1,1 @@
+Migrazione Supabase già applicata. Controllo inizialmente OFF. Pubblicare dopo verifica; non eseguire nuovamente vecchi SQL. Testare aggiornamento PWA, salvataggio flag e anomalie. I controlli non certificano l’identità.
