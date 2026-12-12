@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Parco Ex Velodromo</title>
-  <link rel="stylesheet" href="./css/style.css?v=6.5.0release1">
-  <link rel="stylesheet" href="./css/bar.css?v=6.5.0release1">
+  <link rel="stylesheet" href="./css/style.css?v=6.5.1release1">
+  <link rel="stylesheet" href="./css/bar.css?v=6.5.1release1">
   <meta name="theme-color" content="#145637">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,6 +14,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div id="pwa-update-box" class="pwa-update-box" hidden>
@@ -38,7 +39,7 @@
       <span class="service-choice-content"><strong>Campo Ex Velodromo</strong><small>Prenota il campo sportivo</small></span>
       <span class="service-choice-arrow">›</span>
     </a>
-    <a class="service-choice-card bar-choice" href="./bar.html">
+    <a id="bar-choice" style="display:none" class="service-choice-card bar-choice" href="./bar.html">
       <span class="service-choice-icon">🍹</span>
       <span class="service-choice-content"><strong>Bar Parco Ex Velodromo</strong><small>Prenota aperitivi e taglieri</small></span>
       <span class="service-choice-arrow">›</span>
@@ -57,7 +58,7 @@
   </section>
   <div class="manager-access-row"><a class="link-button manager-access-button" href="./admin.html">Area gestore</a></div>
 </main>
-<footer class="site-footer"><div class="footer-signature"><img src="./assets/gf-logo.png" alt="Logo GF" class="gf-logo"><p class="footer-product">Parco Ex Velodromo</p><p>Versione <strong data-app-version>6.5.0</strong></p><p>© 2026 Gabriele Facchini</p></div></footer>
-<script src="./js/config.js?v=6.5.0release1"></script><script src="./js/footer.js?v=6.5.0release1"></script><script src="./js/pwa.js?v=6.5.0release1"></script><script src="./js/update-manager.js?v=6.5.0"></script>
+<footer class="site-footer"><div class="footer-signature"><img src="./assets/gf-logo.png" alt="Logo GF" class="gf-logo"><p class="footer-product">Parco Ex Velodromo</p><p>Versione <strong data-app-version>6.5.1</strong></p><p>© 2026 Gabriele Facchini</p></div></footer>
+<script src="./js/config.js?v=6.5.1release1"></script><script src="./js/supabase-client.js?v=6.5.1release1"></script><script src="./js/service-visibility.js?v=6.5.1release1"></script><script src="./js/footer.js?v=6.5.1release1"></script><script src="./js/pwa.js?v=6.5.1release1"></script><script src="./js/update-manager.js?v=6.5.1"></script>
 </body>
 </html>

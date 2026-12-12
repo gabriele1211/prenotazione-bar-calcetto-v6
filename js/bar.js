@@ -263,7 +263,7 @@ function updateAvailability() {
 
 async function loadSettings() {
   const { data, error } = await db.from("impostazioni_prenotazioni")
-    .select("prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura")
+    .select("bar_attivo,prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura")
     .eq("id", 1)
     .maybeSingle();
 
@@ -272,6 +272,7 @@ async function loadSettings() {
     bookingsEnabled = false;
     closureMessage = "Impossibile verificare le regole di apertura. Riprova tra poco.";
   } else {
+    if (data.bar_attivo !== true) { bookingsEnabled = false; location.replace("./index.html"); return; }
     bookingsEnabled = data.prenotazioni_attive !== false;
     closureStart = data.chiusura_dal || null;
     closureEnd = data.chiusura_al || null;
@@ -331,6 +332,7 @@ function closePrivacy() {
 }
 
 async function book() {
+  await loadSettings();
   clearMessage();
   if (!selectedProduct) return showMessage("Seleziona prima un aperitivo o un tagliere.", "error");
   if (!settingsLoaded || !bookingsEnabled) return showMessage(closureMessage || "Le richieste sono temporaneamente sospese.", "warning");

@@ -1,0 +1,2 @@
+async function refreshBarVisibility(){const card=document.getElementById("bar-choice");if(!card)return;try{const {data,error}=await db.from("impostazioni_prenotazioni").select("bar_attivo").eq("id",1).maybeSingle();card.style.display=!error&&data?.bar_attivo===true?"":"none";}catch(e){card.style.display="none";}}
+refreshBarVisibility();window.addEventListener("pageshow",refreshBarVisibility);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshBarVisibility();});setInterval(refreshBarVisibility,30000);

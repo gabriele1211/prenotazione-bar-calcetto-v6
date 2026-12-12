@@ -1,4 +1,4 @@
-const CACHE_NAME = "parco-ex-velodromo-v6.5.0-release1";
+const CACHE_NAME = "parco-ex-velodromo-v6.5.1-release1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,20 +10,21 @@ const APP_SHELL = [
   "./privacy.html",
   "./offline.html",
   "./manifest.webmanifest",
-  "./css/style.css?v=6.5.0release1",
-  "./css/bar.css?v=6.5.0release1",
-  "./css/info-struttura.css?v=6.5.0release1",
-  "./js/config.js?v=6.5.0release1",
-  "./js/weather.js?v=6.5.0release1",
-  "./js/supabase-client.js?v=6.5.0release1",
-  "./js/cliente.js?v=6.5.0release1",
-  "./js/admin.js?v=6.5.0release1",
-  "./js/bar.js?v=6.5.0release1",
-  "./js/bar-admin.js?v=6.5.0release1",
-  "./js/footer.js?v=6.5.0release1",
-  "./js/pwa.js?v=6.5.0release1",
-  "./js/push-notifications.js?v=6.5.0release1",
-  "./js/update-manager.js?v=6.5.0",
+  "./css/style.css?v=6.5.1release1",
+  "./css/bar.css?v=6.5.1release1",
+  "./css/info-struttura.css?v=6.5.1release1",
+  "./js/config.js?v=6.5.1release1",
+  "./js/weather.js?v=6.5.1release1",
+  "./js/supabase-client.js?v=6.5.1release1",
+  "./js/cliente.js?v=6.5.1release1",
+  "./js/admin.js?v=6.5.1release1",
+  "./js/bar.js?v=6.5.1release1",
+  "./js/bar-admin.js?v=6.5.1release1",
+  "./js/footer.js?v=6.5.1release1",
+  "./js/pwa.js?v=6.5.1release1",
+  "./js/push-notifications.js?v=6.5.1release1",
+  "./js/update-manager.js?v=6.5.1",
+  "./js/service-visibility.js?v=6.5.1release1",
   "./version.json",
   "./assets/gf-logo.png",
   "./assets/icon-192.png",
@@ -45,7 +46,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key => key.startsWith("parco-ex-velodromo-v6.") && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     )
@@ -141,6 +142,7 @@ self.addEventListener("fetch", event => {
 
   if (sameOrigin) {
     const appCode =
+      url.pathname.endsWith("/version.json") ||
       url.pathname.endsWith(".js") ||
       url.pathname.endsWith(".css") ||
       url.pathname.endsWith(".webmanifest") ||
