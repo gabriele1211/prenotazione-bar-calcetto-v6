@@ -524,8 +524,8 @@ async function loadBookingStatus() {
     .eq("id", 1).maybeSingle();
   if (error || !data) return;
 
+  winterHoursEnabled = Boolean(data.orario_invernale_attivo);
   bookingsEnabled = Boolean(data.prenotazioni_attive);
-  winterHoursEnabled = data.orario_invernale_attivo === true;
   closureStart = data.chiusura_dal || null;
   closureEnd = data.chiusura_al || null;
   closureMessage = data.messaggio_chiusura || "";
@@ -561,6 +561,8 @@ async function loadSlots(options = {}) {
   const fieldId = campoSelect.value;
   if (!bookingDate || !fieldId) return;
 
+  await loadBookingStatus();
+  if (bookingDate !== dataInput.value || fieldId !== campoSelect.value) return;
   const dateUnavailable = updateClosureNotice(bookingDate);
   if (dateUnavailable) {
     const start = APP_CONFIG.OPENING_HOUR * 60;
@@ -609,16 +611,19 @@ async function loadSlots(options = {}) {
     button.className = `slot ${paid ? "paid-slot" : "free-slot"}`;
     button.innerHTML = `<span class="slot-time">${slotStart}–${slotEnd}</span><span class="slot-price">${paid ? "A pagamento" : "Gratuito"}</span>`;
 
-    if (winterHoursEnabled && min >= 18 * 60 && availability.available) {
-      button.classList.add("past"); button.disabled = true;
-      const status = document.createElement("span"); status.className = "slot-status"; status.textContent = "CHIUSO · Orario invernale"; button.appendChild(status);
-    } else if (!availability.available) {
+    if (!availability.available) {
       button.classList.add("occupied"); button.disabled = true;
       const status = document.createElement("span"); status.className = "slot-status"; status.textContent = availability.label;
       button.appendChild(status);
       if (availability.customer) {
         const customer = document.createElement("span"); customer.className = "slot-customer"; customer.textContent = availability.customer;
         button.appendChild(customer);
+      }
+    } else if (winterHoursEnabled && min + duration > 18 * 60) {
+      button.classList.add("past"); button.disabled = true;
+      const status = document.createElement("span"); status.className = "slot-status"; status.textContent = "CHIUSO · Orario invernale"; button.appendChild(status);
+      if (slotBookings.length) {
+        const customer = document.createElement("span"); customer.className = "slot-customer"; customer.textContent = slotBookings.map(b => b.nome_pubblico).filter(Boolean).join(" · "); button.appendChild(customer);
       }
     } else if (isPast || !bookingsEnabled || isDateClosed(bookingDate)) {
       button.classList.add("past"); button.disabled = true;
@@ -652,7 +657,6 @@ async function createBooking() {
   const tipoPrenotazione = halfFieldEnabled ? selectedBookingType : "INTERO";
   const numeroBambini = tipoPrenotazione === "MEZZO" ? Number($("numero-bambini").value) : null;
 
-  if (winterHoursEnabled && selectedStart && selectedStart >= "18:00") return showMessage("Orario invernale: campo chiuso dalle 18:00.", "warning");
   if (!bookingDate || !fieldId || !selectedStart) return showMessage("Seleziona data, campo e orario.", "warning");
   if (tipoPrenotazione === "MEZZO" && (!Number.isInteger(numeroBambini) || numeroBambini < 1 || numeroBambini > maxChildrenHalfField)) {
     return showMessage(`Indica un numero di bambini compreso tra 1 e ${maxChildrenHalfField}.`, "warning");
@@ -688,7 +692,8 @@ async function createBooking() {
     prenotaButton.disabled = false;
     prenotaButton.textContent = "Conferma prenotazione";
     const msg = String(error.message || "");
-    if (msg.includes("DOCUMENTO_NON_CONVALIDATO")) return showMessage("Non è stato possibile convalidare il documento. Verifica i dati o contatta il gestore.", "error");
+    if (msg.includes("ORARIO_INVERNALE_CHIUSO")) { await loadSlots(); return showMessage("Orario invernale: il campo chiude alle 18:00. Seleziona un altro orario.", "error"); }
+    if (msg.includes("DOCUMENTO_NON_CONVALIDATO")) return showMessage("Documento non convalidato. Controlla i dati inseriti o contatta il gestore.", "error");
     if (msg.includes("LIMITE_SETTIMANALE")) return showMessage(`Hai già effettuato due prenotazioni per questa settimana. Per modifiche o annullamenti telefona al ${APP_CONFIG.CONTACT_PHONE_DISPLAY}.`, "error");
     if (msg.includes("ORARIO_OCCUPATO") || msg.includes("MEZZI_CAMPI_COMPLETI") || error.code === "23505") { await loadSlots(); return showMessage("La disponibilità di questo orario è appena cambiata. Seleziona nuovamente una fascia.", "error"); }
     if (msg.includes("PRENOTAZIONI_SOSPESE")) return showMessage("Le prenotazioni sono temporaneamente sospese.", "error");
@@ -729,7 +734,7 @@ $("nome").addEventListener("blur", event => {
 $("telefono").addEventListener("blur", event => {
   event.target.value = formatPhone(event.target.value);
 });
-dataInput.addEventListener("change", async () => { await loadBookingStatus(); await loadSlots(); });
+dataInput.addEventListener("change", loadSlots);
 dataInput.addEventListener("change", updateDateDescription); campoSelect.addEventListener("change", loadSlots);
 document.querySelectorAll('input[name="tipo-prenotazione"]').forEach(input => input.addEventListener("change", async () => {
   updateBookingModeUi();
