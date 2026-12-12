@@ -24,6 +24,7 @@ const APP_SHELL = [
   "./js/pwa.js?v=6.5.1release1",
   "./js/push-notifications.js?v=6.5.1release1",
   "./js/update-manager.js?v=6.5.1",
+  "./js/service-visibility.js?v=6.5.1release1",
   "./version.json",
   "./assets/gf-logo.png",
   "./assets/icon-192.png",
