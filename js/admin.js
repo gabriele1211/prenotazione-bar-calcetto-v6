@@ -628,6 +628,7 @@ function setSettingsControlsEnabled(enabled) {
     "max-bambini-mezzo-campo",
     "prezzo-campo-intero",
     "prezzo-mezzo-campo",
+    "bar-attivo",
     "salva-impostazioni"
   ].forEach(id => {
     const element = $(id);
@@ -670,6 +671,7 @@ async function loadSettings() {
 
     // I controlli vengono aggiornati solo dopo aver ricevuto una riga valida.
     $("prenotazioni-attive").checked = data.prenotazioni_attive === true;
+    $("bar-attivo").checked = data.bar_attivo === true;
     $("chiusura-dal").value = data.chiusura_dal ?? "";
     $("chiusura-al").value = data.chiusura_al ?? "";
     $("messaggio-chiusura").value = data.messaggio_chiusura ?? "";
@@ -715,6 +717,7 @@ async function saveSettings() {
   if (dal && al && dal > al) return showBox("settings-message", "La data finale deve essere successiva a quella iniziale.", "error");
   const { error } = await db.from("impostazioni_prenotazioni").update({
     prenotazioni_attive: $("prenotazioni-attive").checked,
+    bar_attivo: $("bar-attivo").checked,
     chiusura_dal: dal,
     chiusura_al: al,
     messaggio_chiusura: $("messaggio-chiusura").value.trim() || null,
