@@ -1,8 +1,8 @@
 {
-  "latest": "6.5.0",
+  "latest": "6.5.1",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "Aggiornamento V6.5.0 — Controllo documenti",
+  "title": "Aggiornamento V6.5.1 — Controllo documenti",
   "message": "Nuovi controlli documenti e consultazione anomalie nell’Area Gestore.",
   "notes": [
     "Controllo documenti ON/OFF",
