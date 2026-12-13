@@ -1,13 +1,13 @@
 {
-  "latest": "6.5.3",
+  "latest": "6.5.4",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "Aggiornamento V6.5.3 — Controllo documenti",
-  "message": "Nuovi controlli documenti e consultazione anomalie nell’Area Gestore.",
+  "title": "Aggiornamento V6.5.4 — Condivisione e diagnostica",
+  "message": "Layout condivisione app e diagnostica notifiche uniformato.",
   "notes": [
-    "Controllo documenti ON/OFF",
-    "Verifica anomalie",
-    "Orario invernale invariato"
+    "QR e condivisione app",
+    "Diagnostica notifiche",
+    "Prenotazioni invariate"
   ],
   "url": "./index.html",
   "remind_after_hours": 24
