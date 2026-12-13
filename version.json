@@ -1,12 +1,11 @@
 {
-  "latest": "6.5.9",
+  "latest": "6.5.10",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "V6.5.9 — Gestione festività",
-  "message": "Scelta centralizzata delle decorazioni",
+  "title": "V6.5.10 — Grafica impostazioni",
+  "message": "Sezione decorazioni festive separata",
   "notes": [
-    "Menu festività nell’Area gestore",
-    "Preferenza condivisa su Supabase"
+    "Spaziatura e divisori uniformi nell’Area gestore"
   ],
   "url": "./index.html",
   "remind_after_hours": 24
