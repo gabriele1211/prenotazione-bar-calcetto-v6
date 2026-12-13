@@ -1275,6 +1275,30 @@ if (archivePrintButton) {
 }
 
 // V6.5.0: confronto di tutte le prenotazioni conservate, indipendente dai filtri.
+function buildAnomalyReport(rows) {
+ const name=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ");
+ const doc=x=>String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const phone=x=>String(x||"").replace(/[^0-9]/g,"");
+ const result=[];
+ function group(key,value,label,invalid=false){
+  const m=new Map();
+  for(const r of rows){const k=key(r);if(!invalid&&(!k||!value(r)))continue;if(!m.has(k))m.set(k,[]);m.get(k).push(r);}
+  for(const [k,rs] of m){if(!invalid&&new Set(rs.map(value)).size<2)continue;
+   const details=new Map();
+   for(const r of rs){const key=JSON.stringify([name(r.nome_cliente),doc(r.documento_numero),r.documento_data_rilascio||"",label==="Telefono condiviso"?phone(r.telefono):""]);if(!details.has(key))details.set(key,{name:r.nome_cliente||"Nominativo assente",doc:doc(r.documento_numero)||"Non indicato",date:r.documento_data_rilascio||"",phone:label==="Telefono condiviso"?phone(r.telefono):"",count:0});details.get(key).count++;}
+   result.push({label,details:[...details.values()],ids:rs.map(r=>r.id)});
+  }
+ }
+ group(r=>doc(r.documento_numero),r=>name(r.nome_cliente),"Documento condiviso");
+ group(r=>doc(r.documento_numero),r=>r.documento_data_rilascio,"Date di rilascio differenti");
+ group(r=>name(r.nome_cliente),r=>doc(r.documento_numero),"Documenti differenti");
+ group(r=>phone(r.telefono),r=>name(r.nome_cliente),"Telefono condiviso");
+ const invalid=rows.filter(r=>doc(r.documento_numero)==="CA12345AA"||!/^[A-Z]{2}[0-9]{5}[A-Z]{2}$/.test(doc(r.documento_numero)));
+ const m=new Map();for(const r of invalid){const k=JSON.stringify([name(r.nome_cliente),doc(r.documento_numero)]);if(!m.has(k))m.set(k,[]);m.get(k).push(r);}
+ for(const rs of m.values()){const details=new Map();for(const r of rs){const d=r.documento_data_rilascio||"";if(!details.has(d))details.set(d,{name:r.nome_cliente||"Nominativo assente",doc:doc(r.documento_numero)||"Non indicato",date:d,phone:"",count:0});details.get(d).count++;}result.push({label:"Numero da verificare",details:[...details.values()],ids:rs.map(r=>r.id)});}
+ return result;
+}
+
 $("verifica-anomalie").addEventListener("click", async () => {
  const box = $("anomalie-documenti"), button = $("verifica-anomalie");
  button.disabled = true; box.textContent = "Verifica in corso…";
@@ -1285,22 +1309,11 @@ $("verifica-anomalie").addEventListener("click", async () => {
    const {data,error}=await db.from("prenotazioni").select("id,nome_cliente,documento_numero,documento_data_rilascio,telefono").order("id").range(offset,offset+499);
    if(error) throw error; rows.push(...data); if(data.length<500) break;
   }
-  const name=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ");
-  const doc=x=>String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  const phone=x=>String(x||"").replace(/[^0-9]/g,"");
-  const groups=(key,value,label)=>{
-   const m=new Map(); for(const r of rows){const k=key(r),v=value(r);if(!k||!v)continue;if(!m.has(k))m.set(k,new Set());m.get(k).add(v);}
-   for(const [k,v] of m)if(v.size>1)add(label+": "+k+" — "+[...v].join(" / "));
-  };
-  box.replaceChildren(); let count=0; const totals=new Map();
-  function add(t){count++;const split=t.indexOf(": ");const label=t.slice(0,split), detail=t.slice(split+2);totals.set(label,(totals.get(label)||0)+1);const card=document.createElement("section");card.className="anomaly-report-card";const title=document.createElement("h3");title.textContent=label;const p=document.createElement("p");p.textContent=detail;card.append(title,p);box.append(card);}
-  groups(r=>doc(r.documento_numero),r=>name(r.nome_cliente),"Documento condiviso");
-  groups(r=>doc(r.documento_numero),r=>r.documento_data_rilascio,"Date di rilascio differenti");
-  groups(r=>name(r.nome_cliente),r=>doc(r.documento_numero),"Documenti differenti");
-  groups(r=>phone(r.telefono),r=>name(r.nome_cliente),"Telefono condiviso");
-  for(const r of rows)if(doc(r.documento_numero)==="CA12345AA"||! /^[A-Z]{2}[0-9]{5}[A-Z]{2}$/.test(doc(r.documento_numero)))add("Numero da verificare: "+r.nome_cliente+" — "+doc(r.documento_numero));
-  const date=new Date().toLocaleString("it-IT");const h=document.createElement("div");h.className="anomaly-report-summary";h.textContent="Parco Ex Velodromo — "+date+" · "+rows.length+" prenotazioni analizzate · "+count+" segnalazioni";box.prepend(h);const note=document.createElement("p");note.className="field-help";note.textContent="Le segnalazioni richiedono verifica e non costituiscono prova di falsificazione.";box.append(note);
-  const summary=["Parco Ex Velodromo — Verifica documenti",date,rows.length+" prenotazioni analizzate",count+" segnalazioni",...Array.from(totals,([k,v])=>k+": "+v),"Non costituiscono prova di falsificazione."].join("\n");
+  const report=buildAnomalyReport(rows), count=report.length, totals=new Map(), involved=new Set();
+  box.replaceChildren();
+  for(const item of report){totals.set(item.label,(totals.get(item.label)||0)+1);item.ids.forEach(id=>involved.add(id));const card=document.createElement("section");card.className="anomaly-report-card";const title=document.createElement("h3");title.textContent=item.label+" · "+item.ids.length+" prenotazioni";card.append(title);for(const d of item.details){const p=document.createElement("p");const n=document.createElement("strong");n.textContent=d.name;const date=/^\d{4}-\d{2}-\d{2}$/.test(d.date)?d.date.split("-").reverse().join("/"):d.date||"Non indicata";p.append(n,document.createElement("br"),document.createTextNode("Documento: "+d.doc+" · Rilascio: "+date+(d.phone?" · Telefono: "+d.phone:"")+" · "+d.count+" "+(d.count===1?"prenotazione":"prenotazioni")));card.append(p);}box.append(card);}
+  const date=new Date().toLocaleString("it-IT");const h=document.createElement("div");h.className="anomaly-report-summary";h.textContent="Parco Ex Velodromo — "+date+" · "+rows.length+" prenotazioni analizzate · "+count+" segnalazioni · "+involved.size+" prenotazioni coinvolte";box.prepend(h);const note=document.createElement("p");note.className="field-help";note.textContent="Le segnalazioni richiedono verifica e non costituiscono prova di falsificazione.";box.append(note);
+  const summary=["Parco Ex Velodromo — Verifica documenti",date,rows.length+" prenotazioni analizzate",count+" segnalazioni",involved.size+" prenotazioni coinvolte",...Array.from(totals,([k,v])=>k+": "+v),"Non costituiscono prova di falsificazione."].join("\n");
   $("anomalie-whatsapp").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(summary),"_blank","noopener");
   $("anomalie-copy").onclick=async()=>{try{await navigator.clipboard.writeText(summary);$("anomalie-status").textContent="Riepilogo copiato.";}catch{$("anomalie-status").textContent=summary;}};
   $("anomalie-print").onclick=()=>{const w=window.open("","_blank");if(!w){$("anomalie-status").textContent="Consenti le finestre popup per stampare.";return;}w.document.title="Rapporto verifica documenti";const style=w.document.createElement("style");style.textContent="body{font:15px Arial,sans-serif;margin:24px;color:#17212b}h1,h3{color:#145637}section{border:1px solid #ccc;padding:12px;margin:10px 0;break-inside:avoid}p{overflow-wrap:anywhere}";w.document.head.append(style);const title=w.document.createElement("h1");title.textContent="Rapporto verifica documenti";w.document.body.append(title,w.document.importNode(box,true));w.print();};
