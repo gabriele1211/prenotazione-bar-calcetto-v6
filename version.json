@@ -1,13 +1,13 @@
 {
-  "latest": "6.5.4",
+  "latest": "6.5.5",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "Aggiornamento V6.5.4 — Condivisione e diagnostica",
-  "message": "Layout condivisione app e diagnostica notifiche uniformato.",
+  "title": "Aggiornamento V6.5.5 — Rapporto documenti",
+  "message": "Nuovo rapporto anomalie, stampa PDF e riepilogo WhatsApp.",
   "notes": [
-    "QR e condivisione app",
-    "Diagnostica notifiche",
-    "Prenotazioni invariate"
+    "Layout uniforme",
+    "Stampa rapporto",
+    "Condivisione riepilogo"
   ],
   "url": "./index.html",
   "remind_after_hours": 24
