@@ -1,13 +1,12 @@
 {
-  "latest": "6.5.7",
+  "latest": "6.5.8",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "Aggiornamento V6.5.7 — Uniformità comandi",
-  "message": "Pulsanti verifica documenti e notifiche uniformati.",
+  "title": "V6.5.8 — Festività",
+  "message": "Decorazioni automatiche delle festività",
   "notes": [
-    "Comandi operativi verdi",
-    "Diagnostica riconoscibile",
-    "Dimensioni coerenti"
+    "Cinque festività automatiche",
+    "Nessun tema stagionale"
   ],
   "url": "./index.html",
   "remind_after_hours": 24
