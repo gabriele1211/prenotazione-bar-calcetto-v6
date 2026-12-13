@@ -260,7 +260,7 @@
     if (panel) {
       const details = document.createElement("details");
       details.className = "push-diagnostic-panel";
-      details.innerHTML = '<summary>Diagnostica notifiche</summary><pre id="push-diagnostic-report" class="push-diagnostic-report"></pre><div class="push-diagnostic-actions"><button type="button" class="secondary full" id="push-diagnostic-refresh">Verifica stato</button> <button type="button" class="secondary full" id="push-diagnostic-reset">Ripristina registrazione</button> <button type="button" class="secondary full" id="push-diagnostic-copy">Copia rapporto</button></div>';
+      details.innerHTML = '<summary>Diagnostica notifiche</summary><pre id="push-diagnostic-report" class="push-diagnostic-report"></pre><div class="push-diagnostic-actions"><button type="button" class="primary" id="push-diagnostic-refresh">Verifica stato</button> <button type="button" class="primary" id="push-diagnostic-reset">Ripristina registrazione</button> <button type="button" class="secondary" id="push-diagnostic-copy">Copia rapporto</button></div>';
       panel.append(details);
       details.addEventListener("toggle",()=>{if(details.open) diagnostics();});
       element("push-diagnostic-refresh").onclick = diagnostics;
