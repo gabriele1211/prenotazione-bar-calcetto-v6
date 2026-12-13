@@ -81,7 +81,7 @@
   }
 
   async function serviceWorkerRegistration() {
-    return navigator.serviceWorker.ready;
+    return Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(new Error("Service Worker non pronto")), 8000))]);
   }
 
   async function currentSubscription() {
@@ -138,13 +138,15 @@
 
     try {
       const subscription = await currentSubscription();
-      const active = Boolean(subscription);
+      const stored = subscription ? await db.from(TABLE_NAME).select("endpoint").eq("endpoint", subscription.endpoint).eq("user_id", session.user.id).maybeSingle() : null;
+      const active = Boolean(subscription && stored?.data && !stored.error && Notification.permission === "granted");
+      if (subscription && !active) setStatus("Registrazione locale presente ma non confermata su Supabase.", "warning");
       setBadge(active ? "Attive" : "Da attivare", active);
       setButtons(active);
       setStatus(
         active
           ? `Notifiche attive su questo dispositivo (${deviceLabel()}).`
-          : "Premi Attiva e consenti le notifiche quando il browser lo richiede.",
+          : subscription ? "Registrazione server non confermata. Premi Attiva per ripristinarla." : "Premi Attiva e consenti le notifiche quando il browser lo richiede.",
         active ? "success" : "neutral"
       );
     } catch (error) {
@@ -233,7 +235,37 @@
     }
   }
 
+  async function diagnostics() {
+    const out = element("push-diagnostic-report");
+    const lines = ["Dispositivo: " + deviceLabel(), "Autorizzazione: " + (window.Notification?.permission || "non supportata")];
+    try {
+      const session = await currentSession();
+      const reg = await serviceWorkerRegistration();
+      lines.push("Service Worker: " + (reg.active ? "attivo" : "non attivo"));
+      const sub = await reg.pushManager.getSubscription();
+      lines.push("Registrazione locale: " + (sub ? "presente" : "assente"));
+      if (sub && session) {
+        const {data,error} = await db.from(TABLE_NAME).select("endpoint").eq("endpoint",sub.endpoint).eq("user_id",session.user.id).maybeSingle();
+        lines.push("Supabase: " + (error ? "verifica non riuscita" : data ? "registrato" : "assente"));
+      } else lines.push("Supabase: non verificabile");
+      const cache = await caches.open("push-diagnostic-v1");
+      const receipt = await cache.match(new URL("./push-last-receipt",reg.scope));
+      lines.push("Ultima ricezione locale: " + (receipt ? new Date(Number(await receipt.text())).toLocaleString("it-IT") : "non rilevata"));
+    } catch(e) { lines.push("Errore: " + e.message); }
+    lines.push("Esito invio: " + (element("push-notification-status")?.textContent || "non verificato"));
+    out.textContent = lines.join("\n");
+  }
   document.addEventListener("DOMContentLoaded", () => {
+    const panel = element("push-notification-panel");
+    if (panel) {
+      const details = document.createElement("details");
+      details.innerHTML = '<summary>Diagnostica notifiche</summary><pre id="push-diagnostic-report" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button type="button" class="secondary" id="push-diagnostic-refresh">Verifica stato</button> <button type="button" class="secondary" id="push-diagnostic-reset">Ripristina registrazione</button> <button type="button" class="secondary" id="push-diagnostic-copy">Copia rapporto</button>';
+      panel.append(details);
+      details.addEventListener("toggle",()=>{if(details.open) diagnostics();});
+      element("push-diagnostic-refresh").onclick = diagnostics;
+      element("push-diagnostic-reset").onclick = async()=>{await disableNotifications();await enableNotifications();await diagnostics();};
+      element("push-diagnostic-copy").onclick = async()=>{await diagnostics();try{await navigator.clipboard.writeText(element("push-diagnostic-report").textContent);}catch{setStatus("Seleziona e copia il rapporto manualmente.","warning");}};
+    }
     element("push-notification-enable")?.addEventListener("click", enableNotifications);
     element("push-notification-disable")?.addEventListener("click", disableNotifications);
     element("push-notification-test")?.addEventListener("click", sendTestNotification);

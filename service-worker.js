@@ -1,4 +1,4 @@
-const CACHE_NAME = "parco-ex-velodromo-v6.5.2-release1";
+const CACHE_NAME = "parco-ex-velodromo-v6.5.3-release1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,23 +10,24 @@ const APP_SHELL = [
   "./privacy.html",
   "./offline.html",
   "./manifest.webmanifest",
-  "./css/style.css?v=6.5.2release1",
-  "./css/bar.css?v=6.5.2release1",
-  "./css/info-struttura.css?v=6.5.2release1",
-  "./js/config.js?v=6.5.2release1",
-  "./js/weather.js?v=6.5.2release1",
-  "./js/supabase-client.js?v=6.5.2release1",
-  "./js/cliente.js?v=6.5.2release1",
-  "./js/admin.js?v=6.5.2release1",
-  "./js/bar.js?v=6.5.2release1",
-  "./js/bar-admin.js?v=6.5.2release1",
-  "./js/footer.js?v=6.5.2release1",
-  "./js/pwa.js?v=6.5.2release1",
-  "./js/push-notifications.js?v=6.5.2release1",
-  "./js/update-manager.js?v=6.5.2",
-  "./js/service-visibility.js?v=6.5.2release1",
+  "./css/style.css?v=6.5.3release1",
+  "./css/bar.css?v=6.5.3release1",
+  "./css/info-struttura.css?v=6.5.3release1",
+  "./js/config.js?v=6.5.3release1",
+  "./js/weather.js?v=6.5.3release1",
+  "./js/supabase-client.js?v=6.5.3release1",
+  "./js/cliente.js?v=6.5.3release1",
+  "./js/admin.js?v=6.5.3release1",
+  "./js/bar.js?v=6.5.3release1",
+  "./js/bar-admin.js?v=6.5.3release1",
+  "./js/footer.js?v=6.5.3release1",
+  "./js/pwa.js?v=6.5.3release1",
+  "./js/push-notifications.js?v=6.5.3release1",
+  "./js/update-manager.js?v=6.5.3",
+  "./js/service-visibility.js?v=6.5.3release1",
   "./version.json",
   "./assets/gf-logo.png",
+  "./assets/share-app-qr.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/apple-touch-icon.png",
@@ -89,7 +90,8 @@ self.addEventListener("push", event => {
       receivedAt: Date.now()
     }))));
 
-  event.waitUntil(Promise.all([showNotification, refreshOpenPages]));
+  const receipt = caches.open("push-diagnostic-v1").then(cache => cache.put(new URL("./push-last-receipt",self.registration.scope),new Response(String(Date.now())))).catch(()=>{});
+  event.waitUntil(Promise.all([showNotification, refreshOpenPages, receipt]));
 });
 
 self.addEventListener("notificationclick", event => {
