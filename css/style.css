@@ -1793,3 +1793,14 @@ input:invalid:not(:placeholder-shown) { border-color: #d98b84; }
 .share-dialog-content{text-align:center}.share-dialog-content img{display:block;margin:12px auto;max-width:100%;height:auto}.share-dialog-actions{display:grid;gap:10px}.share-dialog-content #share-status{overflow-wrap:anywhere;margin-top:8px}.push-diagnostic-actions{display:grid;gap:8px}.push-diagnostic-report{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.5}.push-diagnostic-panel{margin-top:12px;padding:12px;border:1px solid #d5e0d9;border-radius:12px}.push-diagnostic-panel summary{font-weight:700;color:#145637;cursor:pointer}
 
 .anomaly-report-summary{font-weight:700;color:#145637;padding:12px;border:1px solid #d5e0d9;border-radius:12px;margin-bottom:12px}.anomaly-report-card{padding:12px;border:1px solid #d5e0d9;border-left:3px solid #b45309;border-radius:12px;margin-bottom:10px;overflow-wrap:anywhere}.privacy-dialog-content .anomaly-report-card h3{margin:0 0 6px;color:#78350f}.privacy-dialog-content #anomalie-actions{margin:14px 0}.privacy-dialog-content #anomalie-actions[hidden]{display:none}
+
+#verifica-anomalie{display:flex;width:100%;min-height:48px;margin:12px 0;box-sizing:border-box}
+
+/* Uniformita comandi gestore */
+#verifica-anomalie,.push-notification-actions button,.push-diagnostic-actions button{width:100%;min-height:48px;box-sizing:border-box}
+#verifica-anomalie{margin:12px 0}
+.push-diagnostic-panel summary{display:flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:11px 15px;border:1px solid var(--accent);border-radius:11px;background:var(--accent);color:white;cursor:pointer;font:inherit;font-weight:700;list-style:none}
+.push-diagnostic-panel summary::-webkit-details-marker{display:none}
+.push-diagnostic-panel summary::after{content:" ▾";margin-left:8px}.push-diagnostic-panel[open] summary::after{content:" ▴"}
+.push-diagnostic-actions{gap:10px}.push-diagnostic-actions .secondary{border-color:var(--accent);color:var(--accent)}
+.push-notification-actions button[hidden]{display:none!important}
