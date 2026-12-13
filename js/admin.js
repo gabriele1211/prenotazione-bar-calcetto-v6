@@ -759,6 +759,29 @@ function filteredAndSortedBookings() {
   return filtered;
 }
 
+let documentAnomalies = new Map();
+let anomalyRequest = 0;
+function buildDocumentAnomalies(rows) {
+ const result = new Map();
+ const name=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ");
+ const doc=x=>String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const phone=x=>String(x||"").replace(/[^0-9]/g,"");
+ function add(r,label){if(!result.has(r.id))result.set(r.id,new Set());result.get(r.id).add(label);}
+ function groups(key,value,label){const m=new Map();for(const r of rows){const k=key(r),v=value(r);if(!k||!v)continue;if(!m.has(k))m.set(k,{values:new Set(),rows:[]});const g=m.get(k);g.values.add(v);g.rows.push(r);}for(const g of m.values())if(g.values.size>1)for(const r of g.rows)add(r,label+" ("+g.values.size+")");}
+ groups(r=>doc(r.documento_numero),r=>name(r.nome_cliente),"Documento condiviso");
+ groups(r=>doc(r.documento_numero),r=>r.documento_data_rilascio,"Date di rilascio differenti");
+ groups(r=>name(r.nome_cliente),r=>doc(r.documento_numero),"Documenti differenti");
+ groups(r=>phone(r.telefono),r=>name(r.nome_cliente),"Telefono condiviso");
+ for(const r of rows)if(doc(r.documento_numero)==="CA12345AA"||!/^[A-Z]{2}[0-9]{5}[A-Z]{2}$/.test(doc(r.documento_numero)))add(r,"Numero da verificare");
+ return result;
+}
+async function refreshDocumentAnomalies(){
+ const token=++anomalyRequest;
+ try{const rows=[];for(let offset=0;;offset+=500){const {data,error}=await db.from("prenotazioni").select("id,nome_cliente,documento_numero,documento_data_rilascio,telefono").order("id").range(offset,offset+499);if(error)throw error;rows.push(...data);if(data.length<500)break;}
+ if(token!==anomalyRequest)return;documentAnomalies=buildDocumentAnomalies(rows);renderBookings();
+ }catch(e){if(token!==anomalyRequest)return;documentAnomalies=new Map();renderBookings();$("admin-message").textContent+=" · Verifica anomalie non disponibile.";}
+}
+
 function renderBookings() {
   const body = $("prenotazioni-body");
   const bookings = filteredAndSortedBookings();
@@ -806,6 +829,8 @@ function renderBookings() {
     docTd.innerHTML = `<strong></strong><br><small></small>`;
     docTd.querySelector("strong").textContent = item.documento_numero || "—";
     docTd.querySelector("small").textContent = item.documento_data_rilascio ? `${localDate(item.documento_data_rilascio)} · ${item.documento_rilasciato_da || ""}` : "";
+    const anomalies=documentAnomalies.get(item.id);
+    if(anomalies?.size){const warning=document.createElement("div");warning.className="document-anomaly";warning.textContent="⚠ Da verificare: "+[...anomalies].join(" · ");warning.title="Anomalia documentale, non prova di falsificazione";docTd.appendChild(warning);}
     tr.appendChild(docTd);
     const noteTd = document.createElement("td");
     if (item.note) {
@@ -919,7 +944,9 @@ async function loadBookings() {
   const { data, error } = await query;
   if (error) { $("admin-message").textContent = "Errore: " + error.message; body.innerHTML = ""; return; }
   loadedBookings = data || [];
+  documentAnomalies = new Map();
   renderBookings();
+  await refreshDocumentAnomalies();
   loadWeatherForBookings(loadedBookings);
   showPlanningWeather();
 }
@@ -939,6 +966,7 @@ async function checkSession() {
   const logged = Boolean(data.session);
   $("login-box").classList.toggle("hidden", logged);
   $("dashboard").classList.toggle("hidden", !logged);
+  if (!logged) { ++anomalyRequest; documentAnomalies.clear(); loadedBookings=[]; $("prenotazioni-body").replaceChildren(); }
   if (logged) await Promise.all([loadFieldFilter(), loadSettings(), loadBookings()]);
 }
 
