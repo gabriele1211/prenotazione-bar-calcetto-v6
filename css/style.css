@@ -1787,3 +1787,5 @@ input:invalid:not(:placeholder-shown) { border-color: #d98b84; }
     text-decoration: none;
   }
 }
+
+.document-anomaly{margin-top:6px;padding:5px 7px;border-left:3px solid #b45309;background:#fff3df;color:#78350f;font-size:.78rem;font-weight:600;line-height:1.35;white-space:normal;overflow-wrap:anywhere;}
