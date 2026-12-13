@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Campo Ex Velodromo — Prenotazione campo</title>
-  <link rel="stylesheet" href="./css/style.css?v=6.5.2release1">
+  <link rel="stylesheet" href="./css/style.css?v=6.5.3release1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <meta name="theme-color" content="#145637">
@@ -40,6 +40,7 @@
 <div class="manager-access-row">
   <a class="link-button" href="./index.html">← Parco Ex Velodromo</a>
   <a class="link-button directions-nav-button" href="https://www.google.com/maps/dir/?api=1&amp;destination=44.5010872685%2C11.3135096384" target="_blank" rel="noopener noreferrer" aria-label="Apri le indicazioni stradali per il Parco del Velodromo">📍 Indicazioni</a>
+  <button class="link-button" type="button" id="share-app">▦ Condividi app</button>
   <a class="link-button manager-access-button" href="./admin.html">Area gestore</a>
 </div>
 
@@ -212,16 +213,19 @@
     <div class="footer-signature" aria-label="Firma del progetto">
       <img src="./assets/gf-logo.png" alt="Logo GF" class="gf-logo">
       <p class="footer-product">Prenotazione campo</p>
-      <p>Versione <strong data-app-version>6.5.2</strong></p>
+      <p>Versione <strong data-app-version>6.5.3</strong></p>
       <p>© 2026 Gabriele Facchini</p>
     </div>
   </footer>
 
-  <script src="./js/config.js?v=6.5.2release1"></script>
-  <script src="./js/supabase-client.js?v=6.5.2release1"></script>
-  <script src="./js/weather.js?v=6.5.2release1"></script><script src="./js/cliente.js?v=6.5.2release1"></script>
-  <script src="./js/footer.js?v=6.5.2release1"></script>
-  <script src="./js/pwa.js?v=6.5.2release1"></script>
-<script src="./js/update-manager.js?v=6.5.2"></script>
-</body>
+  <script src="./js/config.js?v=6.5.3release1"></script>
+  <script src="./js/supabase-client.js?v=6.5.3release1"></script>
+  <script src="./js/weather.js?v=6.5.3release1"></script><script src="./js/cliente.js?v=6.5.3release1"></script>
+  <script src="./js/footer.js?v=6.5.3release1"></script>
+  <script src="./js/pwa.js?v=6.5.3release1"></script>
+<script src="./js/update-manager.js?v=6.5.3"></script>
+<dialog id="share-dialog" class="privacy-dialog"><h2>Condividi l’app</h2><p>Scansiona il QR per accedere al Parco Ex Velodromo.</p><img src="./assets/share-app-qr.svg" alt="QR code app Calcetto Bar" width="240" height="240" style="display:block;margin:auto;max-width:100%"><p><a href="https://gabriele1211.github.io/prenotazione-bar-calcetto-v6/">Apri l’app</a></p><button type="button" id="share-link">Condividi link</button> <button type="button" id="copy-link">Copia indirizzo</button> <button type="button" id="close-share">Chiudi</button><p id="share-status" aria-live="polite"></p></dialog>
+<script>
+(()=>{const url="https://gabriele1211.github.io/prenotazione-bar-calcetto-v6/";const el=id=>document.getElementById(id);el("share-app").onclick=()=>el("share-dialog").showModal();el("close-share").onclick=()=>el("share-dialog").close();el("copy-link").onclick=async()=>{try{await navigator.clipboard.writeText(url);el("share-status").textContent="Indirizzo copiato";}catch{el("share-status").textContent=url;}};el("share-link").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"Parco Ex Velodromo",url});}catch(e){if(e.name!=="AbortError")el("share-status").textContent=url;}}else el("copy-link").click();};})();
+</script></body>
 </html>
