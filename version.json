@@ -1,13 +1,13 @@
 {
-  "latest": "6.5.6",
+  "latest": "6.5.7",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "Aggiornamento V6.5.6 — Dettagli anomalie",
-  "message": "Nominativi, date e conteggi associati alle anomalie.",
+  "title": "Aggiornamento V6.5.7 — Uniformità comandi",
+  "message": "Pulsanti verifica documenti e notifiche uniformati.",
   "notes": [
-    "Date in formato italiano",
-    "Segnalazioni raggruppate",
-    "Prenotazioni coinvolte distinte"
+    "Comandi operativi verdi",
+    "Diagnostica riconoscibile",
+    "Dimensioni coerenti"
   ],
   "url": "./index.html",
   "remind_after_hours": 24
