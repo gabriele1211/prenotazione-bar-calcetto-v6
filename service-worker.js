@@ -27,6 +27,7 @@ const APP_SHELL = [
   "./js/service-visibility.js?v=6.5.3release1",
   "./version.json",
   "./assets/gf-logo.png",
+  "./assets/share-app-qr.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/apple-touch-icon.png",
