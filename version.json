@@ -1,13 +1,13 @@
 {
-  "latest": "6.5.5",
+  "latest": "6.5.6",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "Aggiornamento V6.5.5 — Rapporto documenti",
-  "message": "Nuovo rapporto anomalie, stampa PDF e riepilogo WhatsApp.",
+  "title": "Aggiornamento V6.5.6 — Dettagli anomalie",
+  "message": "Nominativi, date e conteggi associati alle anomalie.",
   "notes": [
-    "Layout uniforme",
-    "Stampa rapporto",
-    "Condivisione riepilogo"
+    "Date in formato italiano",
+    "Segnalazioni raggruppate",
+    "Prenotazioni coinvolte distinte"
   ],
   "url": "./index.html",
   "remind_after_hours": 24
