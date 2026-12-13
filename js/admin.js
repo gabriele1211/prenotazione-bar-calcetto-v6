@@ -1278,6 +1278,7 @@ if (archivePrintButton) {
 $("verifica-anomalie").addEventListener("click", async () => {
  const box = $("anomalie-documenti"), button = $("verifica-anomalie");
  button.disabled = true; box.textContent = "Verifica in corso…";
+ const dialog=$("anomalie-dialog"), actions=$("anomalie-actions"); actions.hidden=true; $("anomalie-status").textContent=""; if(!dialog.open)dialog.showModal();
  try {
   const rows = [];
   for(let offset=0;;offset+=500){
@@ -1291,13 +1292,21 @@ $("verifica-anomalie").addEventListener("click", async () => {
    const m=new Map(); for(const r of rows){const k=key(r),v=value(r);if(!k||!v)continue;if(!m.has(k))m.set(k,new Set());m.get(k).add(v);}
    for(const [k,v] of m)if(v.size>1)add(label+": "+k+" — "+[...v].join(" / "));
   };
-  box.replaceChildren(); let count=0;
-  function add(t){count++;const p=document.createElement("p");p.textContent=t;box.append(p);}
+  box.replaceChildren(); let count=0; const totals=new Map();
+  function add(t){count++;const split=t.indexOf(": ");const label=t.slice(0,split), detail=t.slice(split+2);totals.set(label,(totals.get(label)||0)+1);const card=document.createElement("section");card.className="anomaly-report-card";const title=document.createElement("h3");title.textContent=label;const p=document.createElement("p");p.textContent=detail;card.append(title,p);box.append(card);}
   groups(r=>doc(r.documento_numero),r=>name(r.nome_cliente),"Documento condiviso");
   groups(r=>doc(r.documento_numero),r=>r.documento_data_rilascio,"Date di rilascio differenti");
   groups(r=>name(r.nome_cliente),r=>doc(r.documento_numero),"Documenti differenti");
   groups(r=>phone(r.telefono),r=>name(r.nome_cliente),"Telefono condiviso");
   for(const r of rows)if(doc(r.documento_numero)==="CA12345AA"||! /^[A-Z]{2}[0-9]{5}[A-Z]{2}$/.test(doc(r.documento_numero)))add("Numero da verificare: "+r.nome_cliente+" — "+doc(r.documento_numero));
-  const h=document.createElement("p");h.textContent=`${count} segnalazioni su ${rows.length} prenotazioni. Non costituiscono prova di falsificazione.`;box.prepend(h);
+  const date=new Date().toLocaleString("it-IT");const h=document.createElement("div");h.className="anomaly-report-summary";h.textContent="Parco Ex Velodromo — "+date+" · "+rows.length+" prenotazioni analizzate · "+count+" segnalazioni";box.prepend(h);const note=document.createElement("p");note.className="field-help";note.textContent="Le segnalazioni richiedono verifica e non costituiscono prova di falsificazione.";box.append(note);
+  const summary=["Parco Ex Velodromo — Verifica documenti",date,rows.length+" prenotazioni analizzate",count+" segnalazioni",...Array.from(totals,([k,v])=>k+": "+v),"Non costituiscono prova di falsificazione."].join("\n");
+  $("anomalie-whatsapp").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(summary),"_blank","noopener");
+  $("anomalie-copy").onclick=async()=>{try{await navigator.clipboard.writeText(summary);$("anomalie-status").textContent="Riepilogo copiato.";}catch{$("anomalie-status").textContent=summary;}};
+  $("anomalie-print").onclick=()=>{const w=window.open("","_blank");if(!w){$("anomalie-status").textContent="Consenti le finestre popup per stampare.";return;}w.document.title="Rapporto verifica documenti";const style=w.document.createElement("style");style.textContent="body{font:15px Arial,sans-serif;margin:24px;color:#17212b}h1,h3{color:#145637}section{border:1px solid #ccc;padding:12px;margin:10px 0;break-inside:avoid}p{overflow-wrap:anywhere}";w.document.head.append(style);const title=w.document.createElement("h1");title.textContent="Rapporto verifica documenti";w.document.body.append(title,w.document.importNode(box,true));w.print();};
+  actions.hidden=false;
  } catch(e){box.textContent="Verifica non riuscita. Riprova.";} finally {button.disabled=false;}
 });
+
+for(const id of ["anomalie-close","anomalie-close-bottom"])$(id).addEventListener("click",()=>{$("anomalie-dialog").close();});
+$("anomalie-dialog").addEventListener("close",()=>{$("anomalie-documenti").replaceChildren();$("anomalie-actions").hidden=true;});
