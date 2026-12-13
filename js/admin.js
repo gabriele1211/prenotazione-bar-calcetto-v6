@@ -629,6 +629,7 @@ function setSettingsControlsEnabled(enabled) {
     "prezzo-campo-intero",
     "prezzo-mezzo-campo",
     "bar-attivo",
+    "tema-festivita",
     "salva-impostazioni"
   ].forEach(id => {
     const element = $(id);
@@ -672,6 +673,7 @@ async function loadSettings() {
     // I controlli vengono aggiornati solo dopo aver ricevuto una riga valida.
     $("prenotazioni-attive").checked = data.prenotazioni_attive === true;
     $("bar-attivo").checked = data.bar_attivo === true;
+    $("tema-festivita").value = data.tema_festivita || "auto";
     $("chiusura-dal").value = data.chiusura_dal ?? "";
     $("chiusura-al").value = data.chiusura_al ?? "";
     $("messaggio-chiusura").value = data.messaggio_chiusura ?? "";
@@ -718,6 +720,7 @@ async function saveSettings() {
   const { error } = await db.from("impostazioni_prenotazioni").update({
     prenotazioni_attive: $("prenotazioni-attive").checked,
     bar_attivo: $("bar-attivo").checked,
+    tema_festivita: $("tema-festivita").value,
     chiusura_dal: dal,
     chiusura_al: al,
     messaggio_chiusura: $("messaggio-chiusura").value.trim() || null,

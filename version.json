@@ -1,12 +1,12 @@
 {
-  "latest": "6.5.8",
+  "latest": "6.5.9",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "V6.5.8 — Festività",
-  "message": "Decorazioni automatiche delle festività",
+  "title": "V6.5.9 — Gestione festività",
+  "message": "Scelta centralizzata delle decorazioni",
   "notes": [
-    "Cinque festività automatiche",
-    "Nessun tema stagionale"
+    "Menu festività nell’Area gestore",
+    "Preferenza condivisa su Supabase"
   ],
   "url": "./index.html",
   "remind_after_hours": 24
