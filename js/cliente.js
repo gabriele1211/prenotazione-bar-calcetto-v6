@@ -428,7 +428,7 @@ function closureForDate(isoDate) {
 
 function closurePeriodMessage(period, fallback = "La data scelta non è disponibile per chiusura.") {
   if (!period) return fallback;
-  return period.message || `${period.title}: dal ${localDate(period.start)} al ${localDate(period.end)}.`;
+  return period.message || `${period.title}: dal ${formatDateItalian(period.start)} al ${formatDateItalian(period.end)}.`;
 }
 
 function isDateClosed(isoDate) { return Boolean(closureForDate(isoDate)); }

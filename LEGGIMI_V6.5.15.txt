@@ -1,0 +1,10 @@
+V6.5.15 — Correzione planning chiusure
+
+CORREZIONE DEL DIFETTO
+Il sito mostrava correttamente il planning disabilitato per una chiusura con messaggio personalizzato, ma si bloccava quando il messaggio era vuoto. Nel modulo cliente, il testo automatico richiamava una funzione inesistente (localDate): il ReferenceError interrompeva il caricamento degli orari. Ora viene usata la funzione di formattazione data già presente nell’app.
+
+COMPORTAMENTO
+Le chiusure estiva, natalizia, pasquale e generica hanno ciascuna Dal, Al e messaggio dedicato. Se il messaggio è vuoto, viene mostrato un testo automatico con le date. Nelle date comprese nell’intervallo il planning mostra tutte le fasce come non disponibili e la prenotazione è disabilitata. Il database continua a bloccare gli inserimenti su campo e Bar.
+
+VERIFICHE
+Il difetto è stato riprodotto sul sito pubblicato: alla data 31/12/2026 il browser registrava “ReferenceError: localDate is not defined” e lasciava il planning in caricamento. La correzione rimuove quel riferimento errato. Le colonne Supabase e i trigger per campo e Bar sono già presenti nel progetto Ex Velodromo; non serve nuovo SQL.

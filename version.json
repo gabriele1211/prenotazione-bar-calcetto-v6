@@ -1,13 +1,13 @@
 {
-  "latest": "6.5.14",
+  "latest": "6.5.15",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "V6.5.14 — Chiusure allineate e salvataggio verificato",
-  "message": "Allineati i quattro periodi di chiusura: date e messaggio dedicato salvati, caricati e applicati con lo stesso comportamento.",
+  "title": "V6.5.15 — Correzione planning chiusure",
+  "message": "Corretto il messaggio automatico delle chiusure senza testo personalizzato: il planning ora mostra gli orari disabilitati.",
   "notes": [
-    "Salvataggio centralizzato di date iniziali, date finali e messaggi per chiusura estiva, natalizia, pasquale e generica.",
-    "Conferma mostrata solo dopo che Supabase ha aggiornato la riga impostazioni.",
-    "Campo e Bar bloccano le prenotazioni nei quattro intervalli; il database applica i controlli su entrambe le tabelle."
+    "Risolto il ReferenceError localDate non definita nel messaggio automatico delle chiusure.",
+    "Le chiusure senza messaggio personalizzato completano il caricamento del planning e mostrano tutte le fasce orarie disabilitate.",
+    "Chiusure estiva, natalizia, pasquale e generica mantengono campi e comportamento allineati."
   ],
   "url": "./index.html",
   "remind_after_hours": 24
