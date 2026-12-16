@@ -103,5 +103,5 @@ GESTIONE IMMAGINI
 - caricando una nuova foto, quella precedente viene sostituita.
 
 
-V6.5.13 — Fix impostazioni e chiusure multiple
-La versione corregge il salvataggio delle impostazioni e include le chiusure estive, natalizie, pasquali e generiche con date e messaggi dedicati. Per i dettagli, vedere LEGGIMI_V6.5.13.txt.
+V6.5.14 — Fix impostazioni e chiusure multiple
+La versione corregge il salvataggio delle impostazioni e include le chiusure estive, natalizie, pasquali e generiche con date e messaggi dedicati. Per i dettagli, vedere LEGGIMI_V6.5.14.txt.

@@ -1,11 +1,13 @@
 {
-  "latest": "6.5.13",
+  "latest": "6.5.14",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "V6.5.13 — Fix salvataggio impostazioni",
-  "message": "Fix salvataggio chiusure estive e nuove chiusure programmate",
+  "title": "V6.5.14 — Chiusure allineate e salvataggio verificato",
+  "message": "Allineati i quattro periodi di chiusura: date e messaggio dedicato salvati, caricati e applicati con lo stesso comportamento.",
   "notes": [
-    "Ripristinata conferma salvataggio di tutte le impostazioni"
+    "Salvataggio centralizzato di date iniziali, date finali e messaggi per chiusura estiva, natalizia, pasquale e generica.",
+    "Conferma mostrata solo dopo che Supabase ha aggiornato la riga impostazioni.",
+    "Campo e Bar bloccano le prenotazioni nei quattro intervalli; il database applica i controlli su entrambe le tabelle."
   ],
   "url": "./index.html",
   "remind_after_hours": 24

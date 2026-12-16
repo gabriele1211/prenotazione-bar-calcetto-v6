@@ -1,0 +1,15 @@
+V6.5.14 — Chiusure allineate e salvataggio verificato
+
+Le quattro chiusure sono allineate e hanno lo stesso comportamento:
+- Estiva: Dal, Al, messaggio cliente.
+- Natalizia: Dal, Al, messaggio cliente.
+- Pasquale: Dal, Al, messaggio cliente.
+- Generica: Dal, Al, messaggio cliente.
+
+Il gestore usa un’unica mappa per validare e salvare ogni gruppo. Le date devono essere entrambe compilate e la data finale non può precedere quella iniziale. Il pulsante “Salva impostazioni” salva tutti i gruppi in un’unica operazione. La conferma compare solo dopo una risposta valida di Supabase; in caso di errore o riga impostazioni mancante viene mostrato un errore.
+
+La pagina cliente e la pagina Bar leggono tutti e quattro gli intervalli e i rispettivi messaggi. Campo e Bar disabilitano la prenotazione nell’intervallo, estremi inclusi. Anche Supabase applica il blocco prima dell’inserimento sulle tabelle prenotazioni e bar_prenotazioni.
+
+Nel progetto Supabase Ex Velodromo verificato, le 12 colonne (8 date e 4 messaggi) sono presenti con tipo date/text e nullable. I trigger di blocco sono presenti per entrambe le tabelle. La migrazione 15 è già applicata: non eseguire di nuovo SQL per questa versione.
+
+Il pacchetto aggiorna il numero versione e la cache PWA per forzare il caricamento dei file V6.5.14.

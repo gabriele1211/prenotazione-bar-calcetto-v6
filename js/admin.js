@@ -732,36 +732,29 @@ async function saveSettings() {
     );
   }
 
+  // Un’unica mappa governa validazione e salvataggio: ogni chiusura
+  // usa gli stessi tre campi (Dal, Al, messaggio), inclusa l’estiva.
   const closureGroups = [
-    { name: "estiva", start: "chiusura-dal", end: "chiusura-al" },
-    { name: "natalizia", start: "chiusura-natalizia-dal", end: "chiusura-natalizia-al" },
-    { name: "pasquale", start: "chiusura-pasquale-dal", end: "chiusura-pasquale-al" },
-    { name: "generica", start: "chiusura-generica-dal", end: "chiusura-generica-al" }
+    { name: "estiva", start: "chiusura-dal", end: "chiusura-al", startColumn: "chiusura_dal", endColumn: "chiusura_al", message: "messaggio-chiusura", messageColumn: "messaggio_chiusura" },
+    { name: "natalizia", start: "chiusura-natalizia-dal", end: "chiusura-natalizia-al", startColumn: "chiusura_natalizia_dal", endColumn: "chiusura_natalizia_al", message: "messaggio-chiusura-natalizia", messageColumn: "messaggio_chiusura_natalizia" },
+    { name: "pasquale", start: "chiusura-pasquale-dal", end: "chiusura-pasquale-al", startColumn: "chiusura_pasquale_dal", endColumn: "chiusura_pasquale_al", message: "messaggio-chiusura-pasquale", messageColumn: "messaggio_chiusura_pasquale" },
+    { name: "generica", start: "chiusura-generica-dal", end: "chiusura-generica-al", startColumn: "chiusura_generica_dal", endColumn: "chiusura_generica_al", message: "messaggio-chiusura-generica", messageColumn: "messaggio_chiusura_generica" }
   ];
+  const closureSettings = {};
   for (const closure of closureGroups) {
     const start = $(closure.start).value || null;
     const end = $(closure.end).value || null;
     if (Boolean(start) !== Boolean(end)) return showBox("settings-message", `Completa entrambe le date della chiusura ${closure.name}.`, "error");
     if (start && end && start > end) return showBox("settings-message", `La data finale della chiusura ${closure.name} deve essere uguale o successiva a quella iniziale.`, "error");
+    closureSettings[closure.startColumn] = start;
+    closureSettings[closure.endColumn] = end;
+    closureSettings[closure.messageColumn] = $(closure.message).value.trim() || null;
   }
-  const dal = $("chiusura-dal").value || null;
-  const al = $("chiusura-al").value || null;
-  const { error } = await db.from("impostazioni_prenotazioni").update({
+  const { data: savedSettings, error } = await db.from("impostazioni_prenotazioni").update({
     prenotazioni_attive: $("prenotazioni-attive").checked,
     bar_attivo: $("bar-attivo").checked,
     tema_festivita: $("tema-festivita").value,
-    chiusura_dal: dal,
-    chiusura_al: al,
-    messaggio_chiusura: $("messaggio-chiusura").value.trim() || null,
-    chiusura_natalizia_dal: $("chiusura-natalizia-dal").value || null,
-    chiusura_natalizia_al: $("chiusura-natalizia-al").value || null,
-    messaggio_chiusura_natalizia: $("messaggio-chiusura-natalizia").value.trim() || null,
-    chiusura_pasquale_dal: $("chiusura-pasquale-dal").value || null,
-    chiusura_pasquale_al: $("chiusura-pasquale-al").value || null,
-    messaggio_chiusura_pasquale: $("messaggio-chiusura-pasquale").value.trim() || null,
-    chiusura_generica_dal: $("chiusura-generica-dal").value || null,
-    chiusura_generica_al: $("chiusura-generica-al").value || null,
-    messaggio_chiusura_generica: $("messaggio-chiusura-generica").value.trim() || null,
+    ...closureSettings,
     mezzo_campo_attivo: $("mezzo-campo-attivo").checked,
     orario_invernale_attivo: $("orario-invernale-attivo").checked,
     controllo_documenti_attivo: $("controllo-documenti-attivo").checked,
@@ -769,12 +762,13 @@ async function saveSettings() {
     prezzo_campo_intero: Math.max(0, Number($("prezzo-campo-intero").value || 0)),
     prezzo_mezzo_campo: Math.max(0, Number($("prezzo-mezzo-campo").value || 0)),
     aggiornato_il: new Date().toISOString()
-  }).eq("id", 1);
+  }).eq("id", 1).select("id").maybeSingle();
   if (error) return showBox("settings-message", "Salvataggio non riuscito: " + error.message, "error");
+  if (!savedSettings) return showBox("settings-message", "Salvataggio non riuscito: impostazioni non trovate nel database.", "error");
   managerFullFieldPrice = Math.max(0, Number($("prezzo-campo-intero").value || 0));
   managerHalfFieldPrice = Math.max(0, Number($("prezzo-mezzo-campo").value || 0));
   renderBookings();
-  showBox("settings-message", "Impostazioni salvate.", "success");
+  showBox("settings-message", "Impostazioni salvate: chiusure estiva, natalizia, pasquale e generica aggiornate.", "success");
 }
 
 function filteredAndSortedBookings() {
