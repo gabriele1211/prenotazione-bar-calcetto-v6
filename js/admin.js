@@ -744,6 +744,8 @@ async function saveSettings() {
     if (Boolean(start) !== Boolean(end)) return showBox("settings-message", `Completa entrambe le date della chiusura ${closure.name}.`, "error");
     if (start && end && start > end) return showBox("settings-message", `La data finale della chiusura ${closure.name} deve essere uguale o successiva a quella iniziale.`, "error");
   }
+  const dal = $("chiusura-dal").value || null;
+  const al = $("chiusura-al").value || null;
   const { error } = await db.from("impostazioni_prenotazioni").update({
     prenotazioni_attive: $("prenotazioni-attive").checked,
     bar_attivo: $("bar-attivo").checked,

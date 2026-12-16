@@ -1,0 +1,11 @@
+V6.5.13 — Fix salvataggio impostazioni
+
+CORREZIONE
+Ripristinato il salvataggio delle date della chiusura estiva. La conferma “Impostazioni salvate” viene mostrata dopo il completamento corretto dell’aggiornamento. I periodi estivo, natalizio, pasquale e generico salvano ciascuno date e messaggio dedicato.
+
+CHIUSURE
+Campo e Bar non accettano nuove prenotazioni nelle date coperte da uno dei periodi impostati. Le date iniziale e finale di ogni periodo vanno inserite entrambe. Il messaggio dedicato viene mostrato al cliente durante la chiusura. Le prenotazioni esistenti non vengono modificate.
+
+SUPABASE
+Nel progetto Supabase Ex Velodromo già collegato le migrazioni per il controllo database e le chiusure multiple sono già applicate; questa correzione non richiede altri script SQL.
+Per un progetto Supabase nuovo, eseguire una volta nel SQL Editor, nell’ordine, sql/14_controllo_limiti_supabase.sql e sql/15_chiusure_programmate_multiple.sql.

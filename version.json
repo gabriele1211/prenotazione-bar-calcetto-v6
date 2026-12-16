@@ -1,11 +1,11 @@
 {
-  "latest": "6.5.12",
+  "latest": "6.5.13",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "V6.5.12 — Chiusure programmate multiple",
-  "message": "Chiusure estive, natalizie, pasquali e generiche con messaggi dedicati",
+  "title": "V6.5.13 — Fix salvataggio impostazioni",
+  "message": "Fix salvataggio chiusure estive e nuove chiusure programmate",
   "notes": [
-    "Nuovi periodi di chiusura gestibili dall’Area gestore"
+    "Ripristinata conferma salvataggio di tutte le impostazioni"
   ],
   "url": "./index.html",
   "remind_after_hours": 24
