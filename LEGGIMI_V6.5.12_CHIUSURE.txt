@@ -1,0 +1,15 @@
+V6.5.12 — Rilascio Calcetto/Bar
+
+CHIUSURE PROGRAMMATE
+Nell’Area gestore puoi configurare quattro periodi indipendenti: estivo, natalizio, pasquale e generico. Per ciascuno inserisci data iniziale, data finale e, se vuoi, un messaggio per i clienti. Le due date vanno compilate insieme; la data finale non può precedere quella iniziale.
+
+Durante un periodo configurato, il cliente non può prenotare il campo né inviare richieste al Bar. Il blocco è applicato sia nelle pagine cliente sia nel database. Le prenotazioni già registrate non vengono modificate. Se più chiusure coincidono, viene mostrato per primo il messaggio della chiusura specifica (natalizia o pasquale), poi estiva, infine generica.
+
+SUPABASE
+Nel progetto Supabase Ex Velodromo collegato a questa versione, il controllo dello stato/database e le chiusure multiple sono già stati applicati e verificati. Non eseguire nuovamente gli script per quel progetto.
+
+Se installi l’app su un progetto Supabase diverso, esegui una sola volta nel SQL Editor, nell’ordine:
+1. sql/14_controllo_limiti_supabase.sql
+2. sql/15_chiusure_programmate_multiple.sql
+
+La verifica Supabase nell’Area gestore mostra raggiungibilità e dimensione del database rispetto al riferimento Free di 500 MB; non rappresenta egress, Storage, MAU o l’utilizzo totale dell’organizzazione. Per quelli fa fede la pagina Usage di Supabase. Il controllo si aggiorna mentre l’Area gestore è aperta.

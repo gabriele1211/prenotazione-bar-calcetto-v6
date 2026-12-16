@@ -3,9 +3,8 @@ const $ = id => document.getElementById(id);
 let selectedProduct = null;
 let bookingsEnabled = false;
 let settingsLoaded = false;
-let closureStart = null;
-let closureEnd = null;
 let closureMessage = "";
+let closurePeriods = [];
 let rejectedClosedDate = null;
 
 const BAR_FIRST_TIME = "09:00";
@@ -152,25 +151,34 @@ function formatPhone(value) {
   return String(value || "").trim();
 }
 
-function isDateClosed(value) {
-  return Boolean(value && closureStart && closureEnd && value >= closureStart && value <= closureEnd);
+function closureForDate(value) {
+  if (!value) return null;
+  return closurePeriods.find(period => period.start && period.end && value >= period.start && value <= period.end) || null;
 }
+
+function closurePeriodMessage(period, fallback = "La data scelta non è disponibile per chiusura.") {
+  if (!period) return fallback;
+  return period.message || `${period.title}: dal ${localDate(period.start)} al ${localDate(period.end)}.`;
+}
+
+function isDateClosed(value) { return Boolean(closureForDate(value)); }
 
 function updateDateDescription() {
   const value = $("bar-data").value;
   const description = $("bar-data-description");
   description.classList.toggle("date-unavailable", Boolean(rejectedClosedDate));
 
-  if (rejectedClosedDate && closureStart && closureEnd) {
-    description.textContent = `Date disabilitate per ferie: dal ${localDate(closureStart)} al ${localDate(closureEnd)}.`;
+  if (rejectedClosedDate) {
+    description.textContent = closurePeriodMessage(closureForDate(rejectedClosedDate), "Questa data non è prenotabile per chiusura.");
     return;
   }
   if (value) {
     description.textContent = localDate(value);
     return;
   }
-  description.textContent = closureStart && closureEnd
-    ? `Ferie: dal ${localDate(closureStart)} al ${localDate(closureEnd)} le date non sono prenotabili.`
+  const upcoming = closurePeriods.filter(period => period.start && period.end && period.end >= todayIso());
+  description.textContent = upcoming.length
+    ? upcoming.map(period => `${period.title}: ${localDate(period.start)}–${localDate(period.end)} non prenotabile`).join(" · ")
     : "";
 }
 
@@ -193,7 +201,7 @@ function enforceOpenDate(announce = false) {
   updateDateDescription();
 
   if (announce) {
-    showMessage(`Le date dal ${localDate(closureStart)} al ${localDate(closureEnd)} sono disabilitate per ferie. Scegli un altro giorno.`, "warning");
+    showMessage(closurePeriodMessage(closureForDate(value), "Questa data non è prenotabile per chiusura.") + " Scegli un altro giorno.", "warning");
   }
   return false;
 }
@@ -253,7 +261,7 @@ function updateAvailability() {
     closureText.textContent = closureMessage || "Le prenotazioni sono temporaneamente sospese.";
   } else if (dateUnavailable) {
     closureBox.classList.remove("hidden");
-    closureText.textContent = closureMessage || `Chiuso per ferie dal ${localDate(closureStart)} al ${localDate(closureEnd)}.`;
+    closureText.textContent = closurePeriodMessage(closureForDate(date), closureMessage || "La data scelta non è disponibile per chiusura.");
   } else {
     closureBox.classList.add("hidden");
   }
@@ -263,7 +271,7 @@ function updateAvailability() {
 
 async function loadSettings() {
   const { data, error } = await db.from("impostazioni_prenotazioni")
-    .select("bar_attivo,prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura")
+    .select("bar_attivo,prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura,chiusura_natalizia_dal,chiusura_natalizia_al,messaggio_chiusura_natalizia,chiusura_pasquale_dal,chiusura_pasquale_al,messaggio_chiusura_pasquale,chiusura_generica_dal,chiusura_generica_al,messaggio_chiusura_generica")
     .eq("id", 1)
     .maybeSingle();
 
@@ -274,9 +282,13 @@ async function loadSettings() {
   } else {
     if (data.bar_attivo !== true) { bookingsEnabled = false; location.replace("./index.html"); return; }
     bookingsEnabled = data.prenotazioni_attive !== false;
-    closureStart = data.chiusura_dal || null;
-    closureEnd = data.chiusura_al || null;
     closureMessage = data.messaggio_chiusura || "";
+    closurePeriods = [
+      { title: "Chiusura natalizia", start: data.chiusura_natalizia_dal, end: data.chiusura_natalizia_al, message: data.messaggio_chiusura_natalizia },
+      { title: "Chiusura pasquale", start: data.chiusura_pasquale_dal, end: data.chiusura_pasquale_al, message: data.messaggio_chiusura_pasquale },
+      { title: "Chiusura estiva", start: data.chiusura_dal, end: data.chiusura_al, message: data.messaggio_chiusura },
+      { title: "Chiusura generica", start: data.chiusura_generica_dal, end: data.chiusura_generica_al, message: data.messaggio_chiusura_generica }
+    ];
   }
   enforceOpenDate(false);
   updateAvailability();
@@ -336,7 +348,8 @@ async function book() {
   clearMessage();
   if (!selectedProduct) return showMessage("Seleziona prima un aperitivo o un tagliere.", "error");
   if (!settingsLoaded || !bookingsEnabled) return showMessage(closureMessage || "Le richieste sono temporaneamente sospese.", "warning");
-  if (isDateClosed($("bar-data").value)) return showMessage(closureMessage || "La data scelta non è disponibile per chiusura.", "warning");
+  const matchingClosure = closureForDate($("bar-data").value);
+  if (matchingClosure) return showMessage(closurePeriodMessage(matchingClosure), "warning");
   if (!updateTimeRules()) return;
 
   const enteredPeople = Number($("bar-persone").value);
@@ -382,7 +395,7 @@ async function book() {
 
   if (error) {
     const message = String(error.message || "");
-    if (message.includes("APERITIVI_SOSPESI")) return showMessage(closureMessage || "La data scelta non è disponibile per chiusura.", "warning");
+    if (message.includes("APERITIVI_SOSPESI") || message.includes("CHIUSURA_")) return showMessage(closurePeriodMessage(closureForDate(payload.data), closureMessage || "La data scelta non è disponibile per chiusura."), "warning");
     if (message.includes("ORARIO_NON_VALIDO")) return showMessage("L’orario deve essere compreso tra le 09:00 e le 21:00.", "warning");
     if (message.includes("PRODOTTO_NON_DISPONIBILE")) {
       await loadProducts();

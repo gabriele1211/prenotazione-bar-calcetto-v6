@@ -1,11 +1,11 @@
 {
-  "latest": "6.5.11",
+  "latest": "6.5.12",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "V6.5.11 — Controllo limiti Supabase",
-  "message": "Stato database e dimensione rispetto al riferimento Free",
+  "title": "V6.5.12 — Chiusure programmate multiple",
+  "message": "Chiusure estive, natalizie, pasquali e generiche con messaggi dedicati",
   "notes": [
-    "Controllo database nell’Area gestore con avvisi di raggiungibilità e dimensione"
+    "Nuovi periodi di chiusura gestibili dall’Area gestore"
   ],
   "url": "./index.html",
   "remind_after_hours": 24

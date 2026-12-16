@@ -334,7 +334,7 @@ async function loadProducts() {
 
 async function loadClosureSummary() {
   const { data, error } = await db.from("impostazioni_prenotazioni")
-    .select("prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura")
+    .select("prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura,chiusura_natalizia_dal,chiusura_natalizia_al,messaggio_chiusura_natalizia,chiusura_pasquale_dal,chiusura_pasquale_al,messaggio_chiusura_pasquale,chiusura_generica_dal,chiusura_generica_al,messaggio_chiusura_generica")
     .eq("id", 1)
     .maybeSingle();
   const box = $("bar-closure-summary");
@@ -346,8 +346,14 @@ async function loadClosureSummary() {
     box.textContent = data.messaggio_chiusura || "Tutte le prenotazioni sono temporaneamente sospese, anche per il bar.";
     return;
   }
-  if (data.chiusura_dal && data.chiusura_al) {
-    box.textContent = `${data.messaggio_chiusura || "Chiusura programmata"} — dal ${localDate(data.chiusura_dal)} al ${localDate(data.chiusura_al)}. Nelle stesse date sono bloccati campo e aperitivi.`;
+  const closures = [
+    ["Estiva", data.chiusura_dal, data.chiusura_al, data.messaggio_chiusura],
+    ["Natalizia", data.chiusura_natalizia_dal, data.chiusura_natalizia_al, data.messaggio_chiusura_natalizia],
+    ["Pasquale", data.chiusura_pasquale_dal, data.chiusura_pasquale_al, data.messaggio_chiusura_pasquale],
+    ["Generica", data.chiusura_generica_dal, data.chiusura_generica_al, data.messaggio_chiusura_generica]
+  ].filter(([, start, end]) => start && end);
+  if (closures.length) {
+    box.textContent = closures.map(([label, start, end, message]) => `${label}: ${message || "Chiusura programmata"} — dal ${localDate(start)} al ${localDate(end)}`).join(" · ") + ". Nelle stesse date sono bloccati campo e aperitivi.";
     return;
   }
   box.textContent = "Nessuna chiusura programmata. Le richieste aperitivo sono attive.";

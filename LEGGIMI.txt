@@ -101,3 +101,8 @@ GESTIONE IMMAGINI
 - trascina una foto nel riquadro oppure clicca il riquadro;
 - “Elimina immagine” rimuove la foto anche da Supabase Storage;
 - caricando una nuova foto, quella precedente viene sostituita.
+
+
+V6.5.12 — Chiusure multiple
+L’Area gestore configura chiusure estive, natalizie, pasquali e generiche, ciascuna con date e messaggio dedicato. Campo e Bar bloccano le prenotazioni nel database e nelle pagine cliente.
+Per istruzioni Supabase aggiornate, vedere LEGGIMI_V6.5.12_CHIUSURE.txt.

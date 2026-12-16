@@ -622,6 +622,15 @@ function setSettingsControlsEnabled(enabled) {
     "chiusura-dal",
     "chiusura-al",
     "messaggio-chiusura",
+    "chiusura-natalizia-dal",
+    "chiusura-natalizia-al",
+    "messaggio-chiusura-natalizia",
+    "chiusura-pasquale-dal",
+    "chiusura-pasquale-al",
+    "messaggio-chiusura-pasquale",
+    "chiusura-generica-dal",
+    "chiusura-generica-al",
+    "messaggio-chiusura-generica",
     "mezzo-campo-attivo",
     "orario-invernale-attivo",
     "controllo-documenti-attivo",
@@ -677,6 +686,15 @@ async function loadSettings() {
     $("chiusura-dal").value = data.chiusura_dal ?? "";
     $("chiusura-al").value = data.chiusura_al ?? "";
     $("messaggio-chiusura").value = data.messaggio_chiusura ?? "";
+    $("chiusura-natalizia-dal").value = data.chiusura_natalizia_dal ?? "";
+    $("chiusura-natalizia-al").value = data.chiusura_natalizia_al ?? "";
+    $("messaggio-chiusura-natalizia").value = data.messaggio_chiusura_natalizia ?? "";
+    $("chiusura-pasquale-dal").value = data.chiusura_pasquale_dal ?? "";
+    $("chiusura-pasquale-al").value = data.chiusura_pasquale_al ?? "";
+    $("messaggio-chiusura-pasquale").value = data.messaggio_chiusura_pasquale ?? "";
+    $("chiusura-generica-dal").value = data.chiusura_generica_dal ?? "";
+    $("chiusura-generica-al").value = data.chiusura_generica_al ?? "";
+    $("messaggio-chiusura-generica").value = data.messaggio_chiusura_generica ?? "";
     $("mezzo-campo-attivo").checked = data.mezzo_campo_attivo === true;
     $("orario-invernale-attivo").checked = data.orario_invernale_attivo === true;
     $("controllo-documenti-attivo").checked = data.controllo_documenti_attivo === true;
@@ -714,9 +732,18 @@ async function saveSettings() {
     );
   }
 
-  const dal = $("chiusura-dal").value || null;
-  const al = $("chiusura-al").value || null;
-  if (dal && al && dal > al) return showBox("settings-message", "La data finale deve essere successiva a quella iniziale.", "error");
+  const closureGroups = [
+    { name: "estiva", start: "chiusura-dal", end: "chiusura-al" },
+    { name: "natalizia", start: "chiusura-natalizia-dal", end: "chiusura-natalizia-al" },
+    { name: "pasquale", start: "chiusura-pasquale-dal", end: "chiusura-pasquale-al" },
+    { name: "generica", start: "chiusura-generica-dal", end: "chiusura-generica-al" }
+  ];
+  for (const closure of closureGroups) {
+    const start = $(closure.start).value || null;
+    const end = $(closure.end).value || null;
+    if (Boolean(start) !== Boolean(end)) return showBox("settings-message", `Completa entrambe le date della chiusura ${closure.name}.`, "error");
+    if (start && end && start > end) return showBox("settings-message", `La data finale della chiusura ${closure.name} deve essere uguale o successiva a quella iniziale.`, "error");
+  }
   const { error } = await db.from("impostazioni_prenotazioni").update({
     prenotazioni_attive: $("prenotazioni-attive").checked,
     bar_attivo: $("bar-attivo").checked,
@@ -724,6 +751,15 @@ async function saveSettings() {
     chiusura_dal: dal,
     chiusura_al: al,
     messaggio_chiusura: $("messaggio-chiusura").value.trim() || null,
+    chiusura_natalizia_dal: $("chiusura-natalizia-dal").value || null,
+    chiusura_natalizia_al: $("chiusura-natalizia-al").value || null,
+    messaggio_chiusura_natalizia: $("messaggio-chiusura-natalizia").value.trim() || null,
+    chiusura_pasquale_dal: $("chiusura-pasquale-dal").value || null,
+    chiusura_pasquale_al: $("chiusura-pasquale-al").value || null,
+    messaggio_chiusura_pasquale: $("messaggio-chiusura-pasquale").value.trim() || null,
+    chiusura_generica_dal: $("chiusura-generica-dal").value || null,
+    chiusura_generica_al: $("chiusura-generica-al").value || null,
+    messaggio_chiusura_generica: $("messaggio-chiusura-generica").value.trim() || null,
     mezzo_campo_attivo: $("mezzo-campo-attivo").checked,
     orario_invernale_attivo: $("orario-invernale-attivo").checked,
     controllo_documenti_attivo: $("controllo-documenti-attivo").checked,

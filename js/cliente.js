@@ -11,9 +11,8 @@ let selectedEnd = null;
 let fields = [];
 let bookingsEnabled = true;
 let winterHoursEnabled = false;
-let closureStart = null;
-let closureEnd = null;
 let closureMessage = "";
+let closurePeriods = [];
 let halfFieldEnabled = false;
 let maxChildrenHalfField = 6;
 let fullFieldPrice = 0;
@@ -422,9 +421,17 @@ function formatPhone(value) {
   return digits;
 }
 
-function isDateClosed(isoDate) {
-  return Boolean(isoDate && closureStart && closureEnd && isoDate >= closureStart && isoDate <= closureEnd);
+function closureForDate(isoDate) {
+  if (!isoDate) return null;
+  return closurePeriods.find(period => period.start && period.end && isoDate >= period.start && isoDate <= period.end) || null;
 }
+
+function closurePeriodMessage(period, fallback = "La data scelta non è disponibile per chiusura.") {
+  if (!period) return fallback;
+  return period.message || `${period.title}: dal ${localDate(period.start)} al ${localDate(period.end)}.`;
+}
+
+function isDateClosed(isoDate) { return Boolean(closureForDate(isoDate)); }
 
 function updateClosureNotice(isoDate) {
   const closureBox = $("chiusura-box");
@@ -437,9 +444,10 @@ function updateClosureNotice(isoDate) {
     return true;
   }
 
-  if (isDateClosed(isoDate)) {
+  const matchingClosure = closureForDate(isoDate);
+  if (matchingClosure) {
     closureBox.classList.remove("hidden");
-    closureText.textContent = closureMessage || `Il campo è chiuso dal ${closureStart} al ${closureEnd}.`;
+    closureText.textContent = closurePeriodMessage(matchingClosure, "Il campo non è prenotabile nelle date selezionate.");
     prenotaButton.disabled = true;
     return true;
   }
@@ -520,15 +528,19 @@ function slotAvailability(bookings, requestedType) {
 
 async function loadBookingStatus() {
   const { data, error } = await db.from("impostazioni_prenotazioni")
-    .select("prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura,mezzo_campo_attivo,max_bambini_mezzo_campo,prezzo_campo_intero,prezzo_mezzo_campo,orario_invernale_attivo")
+    .select("prenotazioni_attive,chiusura_dal,chiusura_al,messaggio_chiusura,chiusura_natalizia_dal,chiusura_natalizia_al,messaggio_chiusura_natalizia,chiusura_pasquale_dal,chiusura_pasquale_al,messaggio_chiusura_pasquale,chiusura_generica_dal,chiusura_generica_al,messaggio_chiusura_generica,mezzo_campo_attivo,max_bambini_mezzo_campo,prezzo_campo_intero,prezzo_mezzo_campo,orario_invernale_attivo")
     .eq("id", 1).maybeSingle();
   if (error || !data) return;
 
   winterHoursEnabled = Boolean(data.orario_invernale_attivo);
   bookingsEnabled = Boolean(data.prenotazioni_attive);
-  closureStart = data.chiusura_dal || null;
-  closureEnd = data.chiusura_al || null;
   closureMessage = data.messaggio_chiusura || "";
+  closurePeriods = [
+    { title: "Chiusura natalizia", start: data.chiusura_natalizia_dal, end: data.chiusura_natalizia_al, message: data.messaggio_chiusura_natalizia },
+    { title: "Chiusura pasquale", start: data.chiusura_pasquale_dal, end: data.chiusura_pasquale_al, message: data.messaggio_chiusura_pasquale },
+    { title: "Chiusura estiva", start: data.chiusura_dal, end: data.chiusura_al, message: data.messaggio_chiusura },
+    { title: "Chiusura generica", start: data.chiusura_generica_dal, end: data.chiusura_generica_al, message: data.messaggio_chiusura_generica }
+  ];
   halfFieldEnabled = Boolean(data.mezzo_campo_attivo);
   maxChildrenHalfField = Math.max(1, Number(data.max_bambini_mezzo_campo || 6));
   fullFieldPrice = Number(data.prezzo_campo_intero || 0);
@@ -645,7 +657,8 @@ async function loadSlots(options = {}) {
 async function createBooking() {
   clearMessage();
   if (!bookingsEnabled) return showMessage("Le prenotazioni sono temporaneamente sospese.", "warning");
-  if (isDateClosed(dataInput.value)) return showMessage(closureMessage || "La data selezionata non è disponibile per chiusura.", "warning");
+  const matchingClosure = closureForDate(dataInput.value);
+  if (matchingClosure) return showMessage(closurePeriodMessage(matchingClosure), "warning");
 
   const nomeCliente = formatPersonName($("nome").value);
   const telefono = formatPhone($("telefono").value);
@@ -697,6 +710,7 @@ async function createBooking() {
     if (msg.includes("LIMITE_SETTIMANALE")) return showMessage(`Hai già effettuato due prenotazioni per questa settimana. Per modifiche o annullamenti telefona al ${APP_CONFIG.CONTACT_PHONE_DISPLAY}.`, "error");
     if (msg.includes("ORARIO_OCCUPATO") || msg.includes("MEZZI_CAMPI_COMPLETI") || error.code === "23505") { await loadSlots(); return showMessage("La disponibilità di questo orario è appena cambiata. Seleziona nuovamente una fascia.", "error"); }
     if (msg.includes("PRENOTAZIONI_SOSPESE")) return showMessage("Le prenotazioni sono temporaneamente sospese.", "error");
+    if (msg.includes("CHIUSURA_")) return showMessage(closurePeriodMessage(closureForDate(bookingDate)), "warning");
     return showMessage("Prenotazione non riuscita: " + msg, "error");
   }
 
