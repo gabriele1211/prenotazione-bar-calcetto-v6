@@ -964,13 +964,74 @@ function resetFilters() {
   loadBookings();
 }
 
+const SUPABASE_FREE_DATABASE_LIMIT_BYTES = 500 * 1024 * 1024;
+let previousSupabaseHealth = "unknown";
+let supabaseHealthRequestRunning = false;
+
+function formatDatabaseSize(bytes) {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value < 0) return "Dato non disponibile";
+  if (value < 1024 * 1024) return `${(value / 1024).toFixed(0)} KB`;
+  return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function loadSupabaseHealth() {
+  if (supabaseHealthRequestRunning || $("dashboard").classList.contains("hidden")) return;
+  supabaseHealthRequestRunning = true;
+  const badge = $("supabase-health-badge");
+  const connection = $("supabase-health-connection");
+  const size = $("supabase-health-size");
+  const message = $("supabase-health-message");
+  try {
+    const { data, error } = await db.rpc("gestore_supabase_stato");
+    if (error || !data) {
+      const status = Number(error?.status || error?.statusCode || 0);
+      const details = `${error?.message || ""} ${error?.details || ""}`.toLowerCase();
+      const likelyBlocked = status === 540 || status === 522 || /exceed|quota|paused|project.*(suspend|pause)/.test(details);
+      badge.textContent = likelyBlocked ? "Database bloccato" : "Database non raggiungibile";
+      badge.className = "supabase-health-badge error";
+      connection.textContent = "Non raggiungibile";
+      size.textContent = "Non rilevabile";
+      message.textContent = likelyBlocked
+        ? "Il database non risponde e il servizio segnala un possibile blocco o superamento quota. Apri Supabase Dashboard → progetto → Usage e controlla lo stato del progetto."
+        : "Non è stato possibile verificare il database. Controlla la connessione e lo stato del progetto nella Supabase Dashboard.";
+      if (previousSupabaseHealth !== "error") {
+        previousSupabaseHealth = "error";
+        showBox("settings-message", message.textContent, "error");
+      }
+      return;
+    }
+    previousSupabaseHealth = "ok";
+    const bytes = Number(data.database_size_bytes);
+    const percent = bytes / SUPABASE_FREE_DATABASE_LIMIT_BYTES * 100;
+    connection.textContent = "Raggiungibile";
+    size.textContent = `${formatDatabaseSize(bytes)} (${Math.min(percent, 999).toFixed(0)}% del riferimento Free)`;
+    if (percent >= 100) {
+      badge.textContent = "Limite Free superato"; badge.className = "supabase-health-badge error";
+      message.textContent = "La dimensione supera il riferimento di 500 MB del piano Free. Verifica Usage nella Dashboard: potrebbero esserci limitazioni del servizio.";
+    } else if (percent >= 80) {
+      badge.textContent = "Spazio da controllare"; badge.className = "supabase-health-badge warn";
+      message.textContent = "Il database si avvicina al riferimento di 500 MB del piano Free. Controlla Usage e pianifica la pulizia o il cambio piano.";
+    } else {
+      badge.textContent = "Nei limiti di riferimento"; badge.className = "supabase-health-badge ok";
+      message.textContent = "Database raggiungibile e dimensione sotto il riferimento di 500 MB del piano Free.";
+    }
+  } catch (error) {
+    badge.textContent = "Verifica non disponibile"; badge.className = "supabase-health-badge error";
+    connection.textContent = "Verifica fallita"; size.textContent = "—";
+    message.textContent = "Controllo non riuscito. Riprova tra qualche minuto o controlla la Supabase Dashboard.";
+  } finally {
+    supabaseHealthRequestRunning = false;
+  }
+}
+
 async function checkSession() {
   const { data } = await db.auth.getSession();
   const logged = Boolean(data.session);
   $("login-box").classList.toggle("hidden", logged);
   $("dashboard").classList.toggle("hidden", !logged);
   if (!logged) { ++anomalyRequest; documentAnomalies.clear(); loadedBookings=[]; $("prenotazioni-body").replaceChildren(); }
-  if (logged) await Promise.all([loadFieldFilter(), loadSettings(), loadBookings()]);
+  if (logged) await Promise.all([loadFieldFilter(), loadSettings(), loadBookings(), loadSupabaseHealth()]);
 }
 
 $("login").addEventListener("click", async () => {
@@ -1326,3 +1387,7 @@ $("verifica-anomalie").addEventListener("click", async () => {
 
 for(const id of ["anomalie-close","anomalie-close-bottom"])$(id).addEventListener("click",()=>{$("anomalie-dialog").close();});
 $("anomalie-dialog").addEventListener("close",()=>{$("anomalie-documenti").replaceChildren();$("anomalie-actions").hidden=true;});
+
+setInterval(() => {
+  if (!$("dashboard").classList.contains("hidden")) loadSupabaseHealth();
+}, 5 * 60 * 1000);

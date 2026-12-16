@@ -1,0 +1,17 @@
+V6.5.11 — Controllo Supabase nell’Area gestore
+
+PRIMA DI USARE LA FUNZIONE
+1. Nel progetto Supabase apri SQL Editor.
+2. Esegui lo script sql/14_controllo_limiti_supabase.sql.
+3. Pubblica i file aggiornati del pacchetto.
+4. Riapri l’Area gestore ed effettua nuovamente l’accesso.
+
+COSA MOSTRA
+- Raggiungibilità del database.
+- Dimensione del database PostgreSQL corrente.
+- Avviso in pagina se il controllo fallisce o rileva possibile stato sospeso/bloccato.
+- Avviso a partire dall’80% del riferimento di 500 MB del piano Free.
+- Verifica all’accesso e ogni 5 minuti mentre l’Area gestore resta aperta.
+
+LIMITI DEL DATO
+Il valore 500 MB è il riferimento del piano Free. Il controllo misura esclusivamente la dimensione del database di questo progetto: non legge la pagina di fatturazione e non misura egress, Storage, MAU o l’utilizzo complessivo dell’organizzazione. Per questi valori fa fede la sezione Usage di Supabase. Il controllo automatico funziona quando l’Area gestore è aperta; non invia avvisi a pagina chiusa.

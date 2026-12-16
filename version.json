@@ -1,11 +1,11 @@
 {
-  "latest": "6.5.10",
+  "latest": "6.5.11",
   "minimum": "6.0.0",
   "mandatory": true,
-  "title": "V6.5.10 — Grafica impostazioni",
-  "message": "Sezione decorazioni festive separata",
+  "title": "V6.5.11 — Controllo limiti Supabase",
+  "message": "Stato database e dimensione rispetto al riferimento Free",
   "notes": [
-    "Spaziatura e divisori uniformi nell’Area gestore"
+    "Controllo database nell’Area gestore con avvisi di raggiungibilità e dimensione"
   ],
   "url": "./index.html",
   "remind_after_hours": 24

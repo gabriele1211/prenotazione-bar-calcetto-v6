@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Area gestore - Parco Ex Velodromo</title>
-  <link rel="stylesheet" href="./css/style.css?v=6.5.10release1">
+  <link rel="stylesheet" href="./css/style.css?v=6.5.11release1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <meta name="theme-color" content="#145637">
@@ -32,7 +32,7 @@
     <button id="install-app" class="link-button install-app-button" type="button" hidden>📲 Installa app</button>
     <a class="link-button" href="./manuale-istruzioni.pdf" target="_blank" rel="noopener">📘 Manuale istruzioni</a>
     <a class="link-button info-structure-button" href="./info-struttura.html">ℹ️ Info struttura</a>
-    <a class="link-button assistance-button" href="https://wa.me/?text=Ciao%2C%20ho%20bisogno%20di%20assistenza%20per%20l%27app%20Parco%20Ex%20Velodromo.%0AArea%3A%20Gestione%20campo%0AVersione%3A%206.5.10%0AMotivo%3A%20chiarimento%20%2F%20modifica%20%2F%20malfunzionamento%0ADescrizione%3A%20" target="_blank" rel="noopener" aria-label="Apri WhatsApp con una richiesta di assistenza già preparata">🛟 Richiedi assistenza</a>
+    <a class="link-button assistance-button" href="https://wa.me/?text=Ciao%2C%20ho%20bisogno%20di%20assistenza%20per%20l%27app%20Parco%20Ex%20Velodromo.%0AArea%3A%20Gestione%20campo%0AVersione%3A%206.5.11%0AMotivo%3A%20chiarimento%20%2F%20modifica%20%2F%20malfunzionamento%0ADescrizione%3A%20" target="_blank" rel="noopener" aria-label="Apri WhatsApp con una richiesta di assistenza già preparata">🛟 Richiedi assistenza</a>
     <a class="link-button" href="./campo.html">Pagina campo</a>
     <a class="link-button" href="./bar-admin.html">Gestione bar</a>
   </div>
@@ -45,6 +45,20 @@
   </section>
 
   <div id="dashboard" class="hidden">
+    <section id="supabase-health-panel" class="panel supabase-health-panel" aria-labelledby="supabase-health-title" aria-live="polite">
+      <div class="supabase-health-heading">
+        <div><span class="eyebrow">CONTROLLO SERVIZIO</span><h2 id="supabase-health-title">Stato e limiti Supabase</h2>
+        <p>Controllo connessione al database e spazio occupato.</p></div>
+        <span id="supabase-health-badge" class="supabase-health-badge pending">Verifica…</span>
+      </div>
+      <div class="supabase-health-details">
+        <div><span>Database</span><strong id="supabase-health-connection">Verifica in corso…</strong></div>
+        <div><span>Dimensione database</span><strong id="supabase-health-size">—</strong></div>
+        <div><span>Limite Free di riferimento</span><strong id="supabase-health-limit">500 MB</strong></div>
+      </div>
+      <p id="supabase-health-message" class="supabase-health-message" role="status">Il controllo parte dopo l’accesso e si aggiorna ogni 5 minuti mentre l’Area gestore è aperta.</p>
+      <small>Il dato misura il database PostgreSQL di questo progetto. Non comprende egress, archivio Storage o consumi dell’intera organizzazione, consultabili nella pagina Usage di Supabase.</small>
+    </section>
     <section id="push-notification-panel" class="panel push-notification-panel" aria-labelledby="push-notification-title" hidden>
       <div class="push-notification-heading">
         <div>
@@ -267,11 +281,11 @@
   <footer class="site-footer admin-site-footer">
     <div class="footer-inline" aria-label="Firma del progetto">
       <img src="./assets/gf-logo.png" alt="Logo GF" class="gf-logo-inline">
-      <span><strong>Parco Ex Velodromo</strong> · Versione <strong data-app-version>6.5.10</strong> · © 2026 Gabriele Facchini</span>
+      <span><strong>Parco Ex Velodromo</strong> · Versione <strong data-app-version>6.5.11</strong> · © 2026 Gabriele Facchini</span>
     </div>
   </footer>
-<script src="./js/config.js?v=6.5.10release1"></script><script src="./js/supabase-client.js?v=6.5.10release1"></script><script src="./js/weather.js?v=6.5.10release1"></script><script src="./js/admin.js?v=6.5.10release1"></script><script src="./js/footer.js?v=6.5.10release1"></script>
-  <script src="./js/pwa.js?v=6.5.10release1"></script>
-  <script src="./js/push-notifications.js?v=6.5.10release1"></script>
-<script src="./js/update-manager.js?v=6.5.10"></script>
+<script src="./js/config.js?v=6.5.11release1"></script><script src="./js/supabase-client.js?v=6.5.11release1"></script><script src="./js/weather.js?v=6.5.11release1"></script><script src="./js/admin.js?v=6.5.11release1"></script><script src="./js/footer.js?v=6.5.11release1"></script>
+  <script src="./js/pwa.js?v=6.5.11release1"></script>
+  <script src="./js/push-notifications.js?v=6.5.11release1"></script>
+<script src="./js/update-manager.js?v=6.5.11"></script>
 </body></html>
